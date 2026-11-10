@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:mnyet/shared/constant/font.dart';
+
+import 'shared/constant/constant.dart';
 
 void main() {
   runApp(const MyApp());
@@ -7,13 +10,18 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'mnYet', // ?? 'mnYet'
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: colors['primary']!),
+        fontFamily: fonts['islandMoments'],
+        textTheme: TextTheme(
+          headlineMedium: TextStyle(fontFamily: fonts['islandMoments']),
+        ),
+      ),
+      home: const MyHomePage(title: 'mnYet'),
     );
   }
 }
@@ -28,14 +36,6 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,17 +43,7 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Center(
-        child: Column(
-          children: [
-            Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
+      body: Center(child: Column(children: [])),
     );
   }
 }
