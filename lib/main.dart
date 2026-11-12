@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mnyet/shared/constant/font.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'shared/constant/constant.dart';
 
@@ -12,17 +12,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'mnYet', // ?? 'mnYet'
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: colors['primary']!),
-        fontFamily: fonts['islandMoments'],
-        textTheme: TextTheme(
-          headlineMedium: TextStyle(fontFamily: fonts['islandMoments']),
-        ),
-      ),
-      home: const MyHomePage(title: 'mnYet'),
-    );
+    return MaterialApp(home: const MyHomePage(title: 'mnYet'));
   }
 }
 
@@ -40,8 +30,16 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        backgroundColor: colors['primary'],
+        title: Text(
+          widget.title,
+          style: TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            fontFamily: GoogleFonts.islandMoments().fontFamily,
+          ),
+        ),
       ),
       body: Center(child: Column(children: [])),
     );
