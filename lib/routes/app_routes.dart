@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnyet/feature/details/detail_page.dart';
 import 'package:mnyet/feature/home/home.dart';
 import 'package:mnyet/feature/main_shell/main_shell.dart';
 import 'package:mnyet/feature/profile/profile.dart';
+import 'package:mnyet/repository/catagory.dart';
 
 class AppRoutes {
   static const String home = '/';
@@ -10,6 +12,10 @@ class AppRoutes {
   static const String favorites = '/favorites';
   static const String settings = '/settings';
   static const String profile = '/profile';
+  static const String details = '/details/:name';
+
+  /// Helper to generate a typed detail page route
+  static String detailsPath(String name) => '/details/${Uri.encodeComponent(name)}';
 
   static final GlobalKey<NavigatorState> _rootNavigatorKey =
       GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -18,24 +24,38 @@ class AppRoutes {
     navigatorKey: _rootNavigatorKey,
     initialLocation: home,
     routes: [
-      // Stateful shell route for bottom navigation
-      // All branches/child routes rendered here keep the bottom navigation bar
+      // All app pages (tabs, details, profile, future pages) are configured inside this shell.
+      // Every route automatically inherits the Home AppBar and Bottom Navigation Bar.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShell(navigationShell: navigationShell);
         },
         branches: [
-          // Tab 0: Home / Categories
+          // Branch 0: Home / Categories & nested detail/profile pages
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: home,
                 builder: (context, state) => const CategoriesView(),
+                routes: [
+                  GoRoute(
+                    path: 'details/:name', // /details/:name
+                    builder: (context, state) {
+                      final name = state.pathParameters['name'] ?? 'Details';
+                      final category = state.extra as Category?;
+                      return DetailPage(title: name, category: category);
+                    },
+                  ),
+                  GoRoute(
+                    path: 'profile', // /profile
+                    builder: (context, state) => const Profile(),
+                  ),
+                ],
               ),
             ],
           ),
 
-          // Tab 1: Chat
+          // Branch 1: Chat
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -46,7 +66,7 @@ class AppRoutes {
             ],
           ),
 
-          // Tab 2: Favorites
+          // Branch 2: Favorites
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -57,7 +77,7 @@ class AppRoutes {
             ],
           ),
 
-          // Tab 3: Settings
+          // Branch 3: Settings
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -68,13 +88,6 @@ class AppRoutes {
             ],
           ),
         ],
-      ),
-
-      // Pages outside the shell: navigation bar is NOT displayed
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: profile,
-        builder: (context, state) => const Profile(),
       ),
     ],
   );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mnyet/repository/catagory.dart';
+import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class CategoriesView extends StatelessWidget {
@@ -30,7 +32,12 @@ class CategoriesView extends StatelessWidget {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () {},
+                    onTap: () {
+                      context.go(
+                        AppRoutes.detailsPath(category.name),
+                        extra: category,
+                      );
+                    },
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

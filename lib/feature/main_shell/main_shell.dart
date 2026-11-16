@@ -12,9 +12,28 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String location = GoRouterState.of(context).uri.path;
+    final bool isRootTab = location == AppRoutes.home ||
+        location == AppRoutes.chat ||
+        location == AppRoutes.favorites ||
+        location == AppRoutes.settings;
+    final bool canPop = !isRootTab || context.canPop();
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: colors['primary'],
+        leading: canPop
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(AppRoutes.home);
+                  }
+                },
+              )
+            : null,
         title: Text(
           'mnYet',
           style: TextStyle(
@@ -29,7 +48,7 @@ class MainShell extends StatelessWidget {
             icon: const Icon(Icons.account_circle, color: Colors.white),
             iconSize: 32,
             onPressed: () {
-              context.push(AppRoutes.profile);
+              context.go(AppRoutes.profile);
             },
           ),
           const SizedBox(width: 8),
