@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnyet/feature/auth/signin_page.dart';
+import 'package:mnyet/feature/auth/terms_page.dart';
 import 'package:mnyet/feature/details/detail_page.dart';
 import 'package:mnyet/feature/home/home.dart';
 import 'package:mnyet/feature/main_shell/main_shell.dart';
@@ -11,6 +13,8 @@ import 'package:mnyet/repository/catagory.dart';
 class AppRoutes {
   static const String splash = '/splash';
   static const String signup = '/signup';
+  static const String signin = '/signin';
+  static const String terms = '/terms';
   static const String home = '/';
   static const String chat = '/chat';
   static const String favorites = '/favorites';
@@ -38,6 +42,15 @@ class AppRoutes {
         path: signup,
         builder: (context, state) => const SignupPage(),
       ),
+      GoRoute(
+        path: signin,
+        builder: (context, state) => const SigninPage(),
+      ),
+      GoRoute(
+        path: terms,
+        builder: (context, state) => const TermsPage(),
+      ),
+
       // All app pages (tabs, details, profile, future pages) are configured inside this shell.
       // Every route automatically inherits the Home AppBar and Bottom Navigation Bar.
       StatefulShellRoute.indexedStack(
