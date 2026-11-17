@@ -117,8 +117,7 @@ class AppRoutes {
             routes: [
               GoRoute(
                 path: settings,
-                builder: (context, state) =>
-                    const Center(child: Text('Settings Screen')),
+                builder: (context, state) => const Profile(),
               ),
             ],
           ),
