@@ -4,26 +4,40 @@ import 'package:mnyet/feature/details/detail_page.dart';
 import 'package:mnyet/feature/home/home.dart';
 import 'package:mnyet/feature/main_shell/main_shell.dart';
 import 'package:mnyet/feature/profile/profile.dart';
+import 'package:mnyet/feature/signup/signup.dart';
+import 'package:mnyet/feature/splash/splash.dart';
 import 'package:mnyet/repository/catagory.dart';
 
 class AppRoutes {
+  static const String splash = '/splash';
+  static const String signup = '/signup';
   static const String home = '/';
   static const String chat = '/chat';
   static const String favorites = '/favorites';
   static const String settings = '/settings';
   static const String profile = '/profile';
+  static const String explore = '/explore';
   static const String details = '/details/:name';
 
   /// Helper to generate a typed detail page route
-  static String detailsPath(String name) => '/details/${Uri.encodeComponent(name)}';
+  static String detailsPath(String name) =>
+      '/details/${Uri.encodeComponent(name)}';
 
   static final GlobalKey<NavigatorState> _rootNavigatorKey =
       GlobalKey<NavigatorState>(debugLabel: 'root');
 
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: home,
+    initialLocation: splash,
     routes: [
+      GoRoute(
+        path: splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: signup,
+        builder: (context, state) => const SignupPage(),
+      ),
       // All app pages (tabs, details, profile, future pages) are configured inside this shell.
       // Every route automatically inherits the Home AppBar and Bottom Navigation Bar.
       StatefulShellRoute.indexedStack(
@@ -54,7 +68,15 @@ class AppRoutes {
               ),
             ],
           ),
-
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: explore,
+                builder: (context, state) =>
+                    const Center(child: Text('explor Screen')),
+              ),
+            ],
+          ),
           // Branch 1: Chat
           StatefulShellBranch(
             routes: [

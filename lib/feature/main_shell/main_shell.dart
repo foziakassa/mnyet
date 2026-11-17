@@ -13,7 +13,9 @@ class MainShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String location = GoRouterState.of(context).uri.path;
-    final bool isRootTab = location == AppRoutes.home ||
+    final bool isRootTab =
+        location == AppRoutes.home ||
+        location == AppRoutes.explore ||
         location == AppRoutes.chat ||
         location == AppRoutes.favorites ||
         location == AppRoutes.settings;
