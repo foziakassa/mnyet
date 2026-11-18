@@ -87,15 +87,7 @@ class _SigninPageState extends State<SigninPage> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Welcome Back',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Sign in to continue',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
+
                   const SizedBox(height: 28),
                   TextFormField(
                     controller: _phoneController,
@@ -103,7 +95,7 @@ class _SigninPageState extends State<SigninPage> {
                     decoration: _inputDecoration(
                       labelText: 'Phone number',
                       prefixIcon: Icons.phone_outlined,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -119,7 +111,7 @@ class _SigninPageState extends State<SigninPage> {
                     decoration: _inputDecoration(
                       labelText: 'Password',
                       prefixIcon: Icons.lock_outline,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -153,7 +145,10 @@ class _SigninPageState extends State<SigninPage> {
                     onPressed: _submit,
                     child: const Text(
                       'Sign In',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 20),

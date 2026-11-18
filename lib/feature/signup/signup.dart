@@ -113,26 +113,19 @@ class _SignupPageState extends State<SignupPage> {
                       fontFamily: GoogleFonts.islandMoments().fontFamily,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Create Account',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Sign up to get started',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  const SizedBox(height: 24),
+
+                  const SizedBox(height: 28),
 
                   // Full Name
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
+                    style: TextStyle(color: Colors.grey.shade700),
                     decoration: _inputDecoration(
                       labelText: 'Full name',
+
                       prefixIcon: Icons.person_outline,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -153,7 +146,7 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Phone number',
                       prefixIcon: Icons.phone_outlined,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
                     ),
                     validator: (value) {
                       final phone = value?.trim() ?? '';
@@ -172,7 +165,7 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Select Role',
                       prefixIcon: Icons.badge_outlined,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
                     ),
                     items: const [
                       DropdownMenuItem(
@@ -205,7 +198,8 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Password',
                       prefixIcon: Icons.lock_outline,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
+
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -239,7 +233,8 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Confirm Password',
                       prefixIcon: Icons.lock_outline,
-                      primary: primary,
+                      primary: primary.withOpacity(0.5),
+
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscureConfirmPassword
