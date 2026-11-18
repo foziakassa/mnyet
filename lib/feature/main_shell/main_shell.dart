@@ -13,7 +13,8 @@ class MainShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String location = GoRouterState.of(context).uri.path;
-    final bool isRootTab = location == AppRoutes.home ||
+    final bool isRootTab =
+        location == AppRoutes.home ||
         location == AppRoutes.explore ||
         location == AppRoutes.chat ||
         location == AppRoutes.favorites ||
@@ -23,14 +24,17 @@ class MainShell extends StatelessWidget {
     final bool canPop = !isRootTab || context.canPop();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7FA),
+      backgroundColor: colors['background'],
       appBar: AppBar(
         backgroundColor: colors['primary'],
         elevation: 0,
         leading: isProfile
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new,
-                    color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 onPressed: () {
                   if (context.canPop()) {
                     context.pop();
@@ -40,17 +44,17 @@ class MainShell extends StatelessWidget {
                 },
               )
             : (canPop
-                ? IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go(AppRoutes.home);
-                      }
-                    },
-                  )
-                : null),
+                  ? IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRoutes.home);
+                        }
+                      },
+                    )
+                  : null),
         title: isProfile
             ? Row(
                 children: [
@@ -100,8 +104,11 @@ class MainShell extends StatelessWidget {
                   ),
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.qr_code_scanner,
-                        color: Colors.white, size: 18),
+                    icon: const Icon(
+                      Icons.qr_code_scanner,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                     onPressed: () {},
                   ),
                 ),
@@ -119,8 +126,11 @@ class MainShell extends StatelessWidget {
                     children: [
                       IconButton(
                         padding: EdgeInsets.zero,
-                        icon: const Icon(Icons.notifications_none_rounded,
-                            color: Colors.white, size: 20),
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                         onPressed: () {},
                       ),
                       Positioned(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/color.dart';
 
 class Profile extends StatelessWidget {
   const Profile({super.key});
@@ -44,7 +45,7 @@ class Profile extends StatelessWidget {
     final String email = user?.email ?? 'abebe@example.com';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7FA),
+      backgroundColor: colors['background'],
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Column(
@@ -105,8 +106,10 @@ class Profile extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: const Color(0xFF1E5B7A),
                                 shape: BoxShape.circle,
-                                border:
-                                    Border.all(color: Colors.white, width: 2),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
                               ),
                               child: const Icon(
                                 Icons.camera_alt,
@@ -161,16 +164,14 @@ class Profile extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF5B9BAE),
-                          Color(0xFF1A5674),
-                        ],
+                        colors: [Color(0xFF5B9BAE), Color(0xFF1A5674)],
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF1A5674).withValues(alpha: 0.22),
+                          color: const Color(0xFF1A5674)
+                              .withValues(alpha: 0.22),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -184,8 +185,11 @@ class Profile extends StatelessWidget {
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.edit_outlined,
-                                color: Colors.white, size: 18),
+                            Icon(
+                              Icons.edit_outlined,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Edit Profile',
@@ -226,51 +230,49 @@ class Profile extends StatelessWidget {
                 children: [
                   // 1. Saved Favorites
                   _ProfileMenuItem(
-                    icon: Icons.favorite,
-                    iconColor: const Color(0xFFE53935),
-                    iconBgColor: const Color(0xFFFFEEF0),
                     title: 'Saved Favorites',
                     onTap: () => context.go(AppRoutes.favorites),
                   ),
-                  const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                  const Divider(
+                    height: 1,
+                    indent: 56,
+                    color: Color(0xFFF1F5F9),
+                  ),
 
                   // 2. Language / ቋንቋ
                   _ProfileMenuItem(
-                    icon: Icons.translate_rounded,
-                    iconColor: const Color(0xFF5C6BC0),
-                    iconBgColor: const Color(0xFFEFF2FE),
                     title: 'Language / ቋንቋ',
                     subtitle: 'English (US) & አማርኛ',
                     badgeText: 'English',
                     onTap: () {},
                   ),
-                  const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                  const Divider(
+                    height: 1,
+                    indent: 56,
+                    color: Color(0xFFF1F5F9),
+                  ),
 
                   // 3. Help & FAQ
-                  _ProfileMenuItem(
-                    icon: Icons.help_outline_rounded,
-                    iconColor: const Color(0xFF2E7D32),
-                    iconBgColor: const Color(0xFFE8F5E9),
-                    title: 'Help & FAQ',
-                    onTap: () {},
+                  _ProfileMenuItem(title: 'Help & FAQ', onTap: () {}),
+                  const Divider(
+                    height: 1,
+                    indent: 56,
+                    color: Color(0xFFF1F5F9),
                   ),
-                  const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
 
                   // 4. Privacy & Terms
                   _ProfileMenuItem(
-                    icon: Icons.lock_outline_rounded,
-                    iconColor: const Color(0xFF1976D2),
-                    iconBgColor: const Color(0xFFE3F2FD),
                     title: 'Privacy & Terms',
                     onTap: () => context.push(AppRoutes.terms),
                   ),
-                  const Divider(height: 1, indent: 56, color: Color(0xFFF1F5F9)),
+                  const Divider(
+                    height: 1,
+                    indent: 56,
+                    color: Color(0xFFF1F5F9),
+                  ),
 
                   // 5. Log Out
                   _ProfileMenuItem(
-                    icon: Icons.logout_rounded,
-                    iconColor: const Color(0xFFE53935),
-                    iconBgColor: const Color(0xFFFFEEF0),
                     title: 'Log Out',
                     isDestructive: true,
                     versionText: 'v2.4.1',
@@ -300,9 +302,6 @@ class Profile extends StatelessWidget {
 }
 
 class _ProfileMenuItem extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBgColor;
   final String title;
   final String? subtitle;
   final String? badgeText;
@@ -311,9 +310,6 @@ class _ProfileMenuItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _ProfileMenuItem({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBgColor,
     required this.title,
     this.subtitle,
     this.badgeText,
@@ -336,10 +332,8 @@ class _ProfileMenuItem extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: iconBgColor,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 14),
 
@@ -375,8 +369,10 @@ class _ProfileMenuItem extends StatelessWidget {
             // Optional Badge Pill (e.g. "English")
             if (badgeText != null) ...[
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE0F2F1),
                   borderRadius: BorderRadius.circular(10),
