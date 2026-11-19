@@ -105,7 +105,7 @@ class _SignupPageState extends State<SignupPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'mnYet',
+                    'Create your account',
                     style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
@@ -114,7 +114,12 @@ class _SignupPageState extends State<SignupPage> {
                     ),
                   ),
 
-                  const SizedBox(height: 28),
+                  Text(
+                    'Enter your details to create your account',
+                    style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
+                  ),
+
+                  const SizedBox(height: 20),
 
                   // Full Name
                   TextFormField(
@@ -205,7 +210,7 @@ class _SignupPageState extends State<SignupPage> {
                           _obscurePassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: primary,
+                          color: primary.withValues(alpha: 0.5),
                         ),
                         onPressed: () {
                           setState(() {
@@ -233,14 +238,14 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Confirm Password',
                       prefixIcon: Icons.lock_outline,
-                      primary: primary.withOpacity(0.5),
+                      primary: primary.withValues(alpha: 0.5),
 
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscureConfirmPassword
                               ? Icons.visibility_off
                               : Icons.visibility,
-                          color: primary,
+                          color: primary.withValues(alpha: 0.5),
                         ),
                         onPressed: () {
                           setState(() {
