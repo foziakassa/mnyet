@@ -38,7 +38,7 @@ class Profile extends StatelessWidget {
     final user = userRepository.currentUser;
     final String fullName = user?.fullName.isNotEmpty == true
         ? user!.fullName
-        : 'Abebe Bikila';
+        : 'Fozia Kassa';
     final String phone = user?.phoneNumber.isNotEmpty == true
         ? user!.phoneNumber
         : '+251 912 345 678';
@@ -87,11 +87,6 @@ class Profile extends StatelessWidget {
                             backgroundColor: colors['primary'],
                             backgroundImage: NetworkImage(
                               'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300',
-                            ),
-                            child: Icon(
-                              Icons.person,
-                              size: 48,
-                              color: Color(0xFF2C698D),
                             ),
                           ),
                         ),
@@ -321,13 +316,7 @@ class _ProfileMenuItem extends StatelessWidget {
         child: Row(
           children: [
             // Icon in colored squircle
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
+
             const SizedBox(width: 14),
 
             // Title & optional subtitle
