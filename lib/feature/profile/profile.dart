@@ -51,8 +51,7 @@ class Profile extends StatelessWidget {
         child: Column(
           children: [
             // -----------------------------------------------------------
-            // Top Card: User Profile Information
-            // -----------------------------------------------------------
+
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),

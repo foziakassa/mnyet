@@ -55,44 +55,15 @@ class MainShell extends StatelessWidget {
                       },
                     )
                   : null),
-        title: isProfile
-            ? Row(
-                children: [
-                  Text(
-                    'mnYet',
-                    style: TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontFamily: GoogleFonts.islandMoments().fontFamily,
-                    ),
-                  ),
-                  Container(
-                    height: 16,
-                    width: 1.5,
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    color: colors['primary'],
-                  ),
-                  const Text(
-                    'PROFILE',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF4DD0E1),
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ],
-              )
-            : Text(
-                'mnYet',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  fontFamily: GoogleFonts.islandMoments().fontFamily,
-                ),
-              ),
+        title: Text(
+          'mnYet',
+          style: TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            fontFamily: GoogleFonts.islandMoments().fontFamily,
+          ),
+        ),
         actions: isProfile
             ? [
                 Container(
