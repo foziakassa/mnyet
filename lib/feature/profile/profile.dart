@@ -135,12 +135,6 @@ class Profile extends StatelessWidget {
                           color: Color(0xFF0F172A),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      const Icon(
-                        Icons.verified,
-                        color: Color(0xFF0288D1),
-                        size: 20,
-                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
