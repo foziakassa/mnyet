@@ -70,25 +70,7 @@ class MainShell extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(
-                      Icons.qr_code_scanner,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    onPressed: () {},
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colors['primary'],
                     shape: BoxShape.circle,
                   ),
                   child: Stack(
@@ -100,7 +82,7 @@ class MainShell extends StatelessWidget {
                         icon: const Icon(
                           Icons.notifications_none_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: 26,
                         ),
                         onPressed: () {},
                       ),
