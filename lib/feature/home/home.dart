@@ -26,7 +26,8 @@ class CategoriesView extends StatelessWidget {
               itemBuilder: (context, index) {
                 final category = categories[index];
                 return Card(
-                  elevation: 4,
+                  color: colors['background'],
+                  elevation: 1,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -43,6 +44,7 @@ class CategoriesView extends StatelessWidget {
                       children: [
                         Icon(category.icon, size: 48, color: colors['primary']),
                         const SizedBox(height: 12),
+
                         Text(
                           category.name,
                           textAlign: TextAlign.center,

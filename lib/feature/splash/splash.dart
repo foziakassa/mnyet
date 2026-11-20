@@ -76,7 +76,7 @@ class _SplashPageState extends State<SplashPage> {
                 width: double.infinity,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: colors['primary'],
                     foregroundColor: primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),

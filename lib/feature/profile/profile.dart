@@ -83,9 +83,9 @@ class Profile extends StatelessWidget {
                               width: 3,
                             ),
                           ),
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 46,
-                            backgroundColor: Color(0xFFE2E8F0),
+                            backgroundColor: colors['primary'],
                             backgroundImage: NetworkImage(
                               'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300',
                             ),

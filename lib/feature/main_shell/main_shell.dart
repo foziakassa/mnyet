@@ -30,9 +30,9 @@ class MainShell extends StatelessWidget {
         elevation: 0,
         leading: isProfile
             ? IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new,
-                  color: Colors.white,
+                  color: colors['primary'],
                   size: 20,
                 ),
                 onPressed: () {
@@ -71,7 +71,7 @@ class MainShell extends StatelessWidget {
                     height: 16,
                     width: 1.5,
                     margin: const EdgeInsets.symmetric(horizontal: 10),
-                    color: Colors.white24,
+                    color: colors['primary'],
                   ),
                   const Text(
                     'PROFILE',
@@ -99,7 +99,7 @@ class MainShell extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: Colors.white,
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
@@ -117,7 +117,7 @@ class MainShell extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: Colors.white,
                     shape: BoxShape.circle,
                   ),
                   child: Stack(
