@@ -67,24 +67,24 @@ class _SignupPageState extends State<SignupPage> {
       prefixIcon: Icon(prefixIcon, color: primary),
       suffixIcon: suffixIcon,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: primary),
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide(color: primary, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: primary, width: 1.5),
+        borderSide: BorderSide(color: primary, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: primary, width: 2),
+        borderSide: BorderSide(color: primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.red.shade700, width: 1.5),
+        borderSide: BorderSide(color: Colors.red.shade700, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.red.shade700, width: 2),
+        borderSide: BorderSide(color: Colors.red.shade700, width: 1.5),
       ),
     );
   }
