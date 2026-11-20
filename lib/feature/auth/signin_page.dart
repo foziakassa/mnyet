@@ -78,7 +78,7 @@ class _SigninPageState extends State<SigninPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'mnYet',
+                    'Sign In',
                     style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
@@ -86,7 +86,11 @@ class _SigninPageState extends State<SigninPage> {
                       fontFamily: GoogleFonts.islandMoments().fontFamily,
                     ),
                   ),
-                  const SizedBox(height: 4),
+
+                  Text(
+                    'Enter your details to sign in',
+                    style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
+                  ),
 
                   const SizedBox(height: 28),
                   TextFormField(
