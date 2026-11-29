@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mnyet/repository/token_storage.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
@@ -15,12 +16,28 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 4), () {
+    Future.delayed(const Duration(seconds: 3), () async {
       if (!mounted) return;
       if (GoRouterState.of(context).uri.path == AppRoutes.splash) {
-        context.go(AppRoutes.signup);
+        final hasToken = await TokenStorage.hasToken();
+        if (!mounted) return;
+        if (hasToken) {
+          context.go(AppRoutes.home);
+        } else {
+          context.go(AppRoutes.signup);
+        }
       }
     });
+  }
+
+  Future<void> _onContinue() async {
+    final hasToken = await TokenStorage.hasToken();
+    if (!mounted) return;
+    if (hasToken) {
+      context.go(AppRoutes.home);
+    } else {
+      context.go(AppRoutes.signup);
+    }
   }
 
   @override
@@ -76,11 +93,11 @@ class _SplashPageState extends State<SplashPage> {
                 width: double.infinity,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    backgroundColor: colors['primary'],
+                    backgroundColor: Colors.white,
                     foregroundColor: primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  onPressed: () => context.go(AppRoutes.signup),
+                  onPressed: _onContinue,
                   child: const Text('Continue'),
                 ),
               ),

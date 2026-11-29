@@ -25,6 +25,7 @@ class _SignupPageState extends State<SignupPage> {
   bool _obscureConfirmPassword = true;
   bool _agreedToTerms = false;
   bool _showTermsError = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -35,7 +36,7 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     setState(() {
       _showTermsError = !_agreedToTerms;
     });
@@ -43,17 +44,45 @@ class _SignupPageState extends State<SignupPage> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid || !_agreedToTerms) return;
 
-    final user = userRepository.signUp(
-      fullName: _nameController.text,
-      phoneNumber: _phoneController.text,
-      role: _role!,
-      password: _passwordController.text,
-    );
+    setState(() => _isLoading = true);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Account created for ${user.fullName}')),
-    );
-    context.go(AppRoutes.home);
+    try {
+      final user = await userRepository.signUp(
+        fullName: _nameController.text,
+        phoneNumber: _phoneController.text,
+        role: _role ?? UserRole.buyer,
+        password: _passwordController.text,
+      );
+
+      // Auto-login to obtain tokens for the newly created user
+      try {
+        await userRepository.login(
+          phone: _phoneController.text,
+          password: _passwordController.text,
+        );
+      } catch (_) {
+        // If auto-login fails, user can still manually sign in
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Account created for ${user.fullName}!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      context.go(AppRoutes.home);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(getErrorMessage(e)),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   InputDecoration _inputDecoration({
@@ -113,12 +142,10 @@ class _SignupPageState extends State<SignupPage> {
                       fontFamily: GoogleFonts.islandMoments().fontFamily,
                     ),
                   ),
-
                   Text(
                     'Enter your details to create your account',
                     style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
                   ),
-
                   const SizedBox(height: 20),
 
                   // Full Name
@@ -128,13 +155,15 @@ class _SignupPageState extends State<SignupPage> {
                     style: TextStyle(color: Colors.grey.shade700),
                     decoration: _inputDecoration(
                       labelText: 'Full name',
-
                       prefixIcon: Icons.person_outline,
-                      primary: primary.withOpacity(0.5),
+                      primary: primary.withValues(alpha: 0.5),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Enter your full name';
+                      }
+                      if (value.trim().length < 2) {
+                        return 'Full name must be at least 2 characters';
                       }
                       return null;
                     },
@@ -151,7 +180,7 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Phone number',
                       prefixIcon: Icons.phone_outlined,
-                      primary: primary.withOpacity(0.5),
+                      primary: primary.withValues(alpha: 0.5),
                     ),
                     validator: (value) {
                       final phone = value?.trim() ?? '';
@@ -170,7 +199,7 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Select Role',
                       prefixIcon: Icons.badge_outlined,
-                      primary: primary.withOpacity(0.5),
+                      primary: primary.withValues(alpha: 0.5),
                     ),
                     items: const [
                       DropdownMenuItem(
@@ -203,8 +232,7 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: _inputDecoration(
                       labelText: 'Password',
                       prefixIcon: Icons.lock_outline,
-                      primary: primary.withOpacity(0.5),
-
+                      primary: primary.withValues(alpha: 0.5),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -223,8 +251,8 @@ class _SignupPageState extends State<SignupPage> {
                       if (value == null || value.isEmpty) {
                         return 'Enter your password';
                       }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
+                      if (value.length < 8) {
+                        return 'Password must be at least 8 characters';
                       }
                       return null;
                     },
@@ -239,7 +267,6 @@ class _SignupPageState extends State<SignupPage> {
                       labelText: 'Confirm Password',
                       prefixIcon: Icons.lock_outline,
                       primary: primary.withValues(alpha: 0.5),
-
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscureConfirmPassword
@@ -340,14 +367,23 @@ class _SignupPageState extends State<SignupPage> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: _submit,
-                    child: const Text(
-                      'Create Account',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    onPressed: _isLoading ? null : _submit,
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'Create Account',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                   const SizedBox(height: 20),
 

@@ -1,11 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnyet/domain/model/user_model.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
-class Profile extends StatelessWidget {
+class Profile extends StatefulWidget {
   const Profile({super.key});
+
+  @override
+  State<Profile> createState() => _ProfileState();
+}
+
+class _ProfileState extends State<Profile> {
+  bool _isLoading = false;
+  UserModel? _user;
+
+  @override
+  void initState() {
+    super.initState();
+    _user = userRepository.currentUser;
+    _fetchProfile();
+  }
+
+  Future<void> _fetchProfile() async {
+    setState(() => _isLoading = true);
+    try {
+      final user = await userRepository.fetchMe();
+      if (mounted) {
+        setState(() {
+          _user = user;
+        });
+      }
+    } catch (_) {
+      // If error (or offline), keep existing cached user
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   void _confirmLogout(BuildContext context) {
     showDialog(
@@ -22,9 +54,12 @@ class Profile extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFE53935),
             ),
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              context.go(AppRoutes.signin);
+              await userRepository.logout();
+              if (context.mounted) {
+                context.go(AppRoutes.signin);
+              }
             },
             child: const Text('Log Out'),
           ),
@@ -35,254 +70,296 @@ class Profile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = userRepository.currentUser;
+    final user = _user ?? userRepository.currentUser;
     final String fullName = user?.fullName.isNotEmpty == true
         ? user!.fullName
         : 'Fozia Kassa';
-    final String phone = user?.phoneNumber.isNotEmpty == true
-        ? user!.phoneNumber
+    final String phone = user?.phone.isNotEmpty == true
+        ? user!.phone
         : '+251 912 345 678';
-    final String email = user?.email ?? 'abebe@example.com';
+    final String role = user != null ? (user.isSeller ? 'Seller' : 'Buyer') : 'Buyer';
+    final String email = user?.email ?? '${phone.replaceAll('+', '')}@example.com';
 
     return Scaffold(
-      backgroundColor: colors['background'],
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Column(
-          children: [
-            // -----------------------------------------------------------
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  // Circular Avatar with Teal Ring & Camera Badge
-                  Center(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: const Color(0xFF38B2AC),
-                              width: 3,
+      backgroundColor: colors['background'] ?? const Color(0xFFF3F7FA),
+      body: RefreshIndicator(
+        onRefresh: _fetchProfile,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Column(
+            children: [
+              if (_isLoading && _user == null)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: LinearProgressIndicator(),
+                ),
+              // -----------------------------------------------------------
+              // Top Card: User Profile Information
+              // -----------------------------------------------------------
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    // Circular Avatar with Teal Ring & Camera Badge
+                    Center(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFF38B2AC),
+                                width: 3,
+                              ),
+                            ),
+                            child: CircleAvatar(
+                              radius: 46,
+                              backgroundColor: colors['primary'],
+                              backgroundImage: const NetworkImage(
+                                'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300',
+                              ),
                             ),
                           ),
-                          child: CircleAvatar(
-                            radius: 46,
-                            backgroundColor: colors['primary'],
-                            backgroundImage: NetworkImage(
-                              'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300',
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 2,
-                          right: 2,
-                          child: GestureDetector(
-                            onTap: () {},
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF1E5B7A),
-                                shape: BoxShape.circle,
-                                border: Border.all(
+                          Positioned(
+                            bottom: 2,
+                            right: 2,
+                            child: GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1E5B7A),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt,
                                   color: Colors.white,
-                                  width: 2,
+                                  size: 14,
                                 ),
                               ),
-                              child: const Icon(
-                                Icons.camera_alt,
-                                color: Colors.white,
-                                size: 14,
-                              ),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // User Full Name + Verified Checkmark
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          fullName,
+                          style: const TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.verified,
+                          color: Color(0xFF0288D1),
+                          size: 20,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 4),
 
-                  // User Full Name + Verified Checkmark
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        fullName,
-                        style: const TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF0F172A),
+                    // Role Badge
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: colors['primary']?.withValues(alpha: 0.1) ?? const Color(0xFFE0F2F1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        role,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: colors['primary'] ?? const Color(0xFF00796B),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-
-                  // Phone and Email
-                  Text(
-                    '$phone • $email',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
                     ),
-                  ),
-                  const SizedBox(height: 18),
 
-                  // Edit Profile Gradient Button
-                  Container(
-                    width: double.infinity,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF5B9BAE), Color(0xFF1A5674)],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
+                    // Phone and Email
+                    Text(
+                      '$phone • $email',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF64748B),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF1A5674)
-                              .withValues(alpha: 0.22),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
+                    const SizedBox(height: 18),
+
+                    // Edit Profile Gradient Button
+                    Container(
+                      width: double.infinity,
+                      height: 48,
+                      decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        onTap: () {},
-                        child: const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              'Edit Profile',
-                              style: TextStyle(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF5B9BAE), Color(0xFF1A5674)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1A5674).withValues(alpha: 0.22),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {},
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.edit_outlined,
                                 color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
+                                size: 18,
                               ),
-                            ),
-                          ],
+                              SizedBox(width: 8),
+                              Text(
+                                'Edit Profile',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
+              const SizedBox(height: 14),
 
-            // -----------------------------------------------------------
-            // Bottom Card: Options & Navigation Menu
-            // -----------------------------------------------------------
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+              // -----------------------------------------------------------
+              // Bottom Card: Options & Navigation Menu
+              // -----------------------------------------------------------
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    // 1. Saved Favorites
+                    _ProfileMenuItem(
+                      icon: Icons.favorite_border,
+                      title: 'Saved Favorites',
+                      onTap: () => context.go(AppRoutes.favorites),
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      color: Color(0xFFF1F5F9),
+                    ),
+
+                    // 2. Language / ቋንቋ
+                    _ProfileMenuItem(
+                      icon: Icons.translate,
+                      title: 'Language / ቋንቋ',
+                      subtitle: 'English (US) & አማርኛ',
+                      badgeText: 'English',
+                      onTap: () {},
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      color: Color(0xFFF1F5F9),
+                    ),
+
+                    // 3. Help & FAQ
+                    _ProfileMenuItem(
+                      icon: Icons.help_outline,
+                      title: 'Help & FAQ',
+                      onTap: () {},
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      color: Color(0xFFF1F5F9),
+                    ),
+
+                    // 4. Privacy & Terms
+                    _ProfileMenuItem(
+                      icon: Icons.lock_outline,
+                      title: 'Privacy & Terms',
+                      onTap: () => context.push(AppRoutes.terms),
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      color: Color(0xFFF1F5F9),
+                    ),
+
+                    // 5. Log Out
+                    _ProfileMenuItem(
+                      icon: Icons.logout,
+                      title: 'Log Out',
+                      isDestructive: true,
+                      versionText: 'v2.4.1',
+                      onTap: () => _confirmLogout(context),
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                children: [
-                  // 1. Saved Favorites
-                  _ProfileMenuItem(
-                    title: 'Saved Favorites',
-                    onTap: () => context.go(AppRoutes.favorites),
-                  ),
-                  const Divider(
-                    height: 1,
-                    indent: 56,
-                    color: Color(0xFFF1F5F9),
-                  ),
+              const SizedBox(height: 20),
 
-                  // 2. Language / ቋንቋ
-                  _ProfileMenuItem(
-                    title: 'Language / ቋንቋ',
-                    subtitle: 'English (US) & አማርኛ',
-                    badgeText: 'English',
-                    onTap: () {},
-                  ),
-                  const Divider(
-                    height: 1,
-                    indent: 56,
-                    color: Color(0xFFF1F5F9),
-                  ),
-
-                  // 3. Help & FAQ
-                  _ProfileMenuItem(title: 'Help & FAQ', onTap: () {}),
-                  const Divider(
-                    height: 1,
-                    indent: 56,
-                    color: Color(0xFFF1F5F9),
-                  ),
-
-                  // 4. Privacy & Terms
-                  _ProfileMenuItem(
-                    title: 'Privacy & Terms',
-                    onTap: () => context.push(AppRoutes.terms),
-                  ),
-                  const Divider(
-                    height: 1,
-                    indent: 56,
-                    color: Color(0xFFF1F5F9),
-                  ),
-
-                  // 5. Log Out
-                  _ProfileMenuItem(
-                    title: 'Log Out',
-                    isDestructive: true,
-                    versionText: 'v2.4.1',
-                    onTap: () => _confirmLogout(context),
-                  ),
-                ],
+              // Footer Text
+              const Text(
+                'mnYet Lifestyle & Services • Addis Ababa, Ethiopia',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF94A3B8),
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-
-            // Footer Text
-            const Text(
-              'mnYet Lifestyle & Services • Addis Ababa, Ethiopia',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF94A3B8),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
@@ -290,6 +367,7 @@ class Profile extends StatelessWidget {
 }
 
 class _ProfileMenuItem extends StatelessWidget {
+  final IconData? icon;
   final String title;
   final String? subtitle;
   final String? badgeText;
@@ -298,6 +376,7 @@ class _ProfileMenuItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const _ProfileMenuItem({
+    this.icon,
     required this.title,
     this.subtitle,
     this.badgeText,
@@ -315,9 +394,14 @@ class _ProfileMenuItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
         child: Row(
           children: [
-            // Icon in colored squircle
-
-            const SizedBox(width: 14),
+            if (icon != null) ...[
+              Icon(
+                icon,
+                color: isDestructive ? const Color(0xFFE53935) : colors['primary'],
+                size: 22,
+              ),
+              const SizedBox(width: 14),
+            ],
 
             // Title & optional subtitle
             Expanded(
