@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mnyet/repository/token_storage.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/app_theme.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class SplashPage extends StatefulWidget {
@@ -52,18 +52,10 @@ class _SplashPageState extends State<SplashPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'mnYet',
-                style: TextStyle(
-                  fontSize: 56,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  fontFamily: GoogleFonts.islandMoments().fontFamily,
-                ),
-              ),
+              Text('mnYet', style: AppTheme.wordmarkStyle(fontSize: 56)),
               const SizedBox(height: 8),
               const Text(
-                'About the app',
+                'Where to find what.',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -82,13 +74,11 @@ class _SplashPageState extends State<SplashPage> {
                 title: 'Show what you have',
                 subtitle: 'List what you offer so other people can see it.',
               ),
-              const SizedBox(height: 12),
-              const _AboutTile(
-                icon: Icons.sell_outlined,
-                title: 'Sale',
-                subtitle: 'Connect a buyer with what a marketer has to sell.',
-              ),
               const Spacer(),
+              const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              ),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
