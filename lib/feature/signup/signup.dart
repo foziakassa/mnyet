@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/app_theme.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class SignupPage extends StatefulWidget {
@@ -133,13 +133,12 @@ class _SignupPageState extends State<SignupPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  const Text(
                     'Create your account',
                     style: TextStyle(
-                      fontSize: 48,
+                      fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: primary,
-                      fontFamily: GoogleFonts.islandMoments().fontFamily,
+                      color: AppColors.primary,
                     ),
                   ),
                   Text(

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/app_theme.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class SigninPage extends StatefulWidget {
@@ -107,12 +107,7 @@ class _SigninPageState extends State<SigninPage> {
                 children: [
                   Text(
                     'mnYet',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      color: primary,
-                      fontFamily: GoogleFonts.islandMoments().fontFamily,
-                    ),
+                    style: AppTheme.wordmarkStyle(fontSize: 48, color: primary),
                   ),
                   const SizedBox(height: 4),
                   const Text(
@@ -169,7 +164,33 @@ class _SigninPageState extends State<SigninPage> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        // No password-reset endpoint exists in the
+                        // backend yet, so this is an honest placeholder
+                        // rather than a fake reset flow.
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Password reset is not available yet. '
+                              'Please contact support.',
+                            ),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'Forgot password?',
+                        style: TextStyle(
+                          color: primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: primary,
