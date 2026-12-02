@@ -8,12 +8,13 @@ class Category {
 
 final List<Category> categories = const [
   Category(name: 'Food', icon: Icons.food_bank),
-  Category(name: 'Cars', icon: Icons.car_crash),
-  Category(name: 'Clothings', icon: Icons.collections_sharp),
+  Category(name: 'Cars', icon: Icons.directions_car),
+  Category(name: 'Clothing', icon: Icons.checkroom),
   Category(name: 'Beauty and Spa', icon: Icons.spa),
-  Category(name: 'Electronics', icon: Icons.electrical_services_sharp),
-  Category(name: 'Hotel and Restorant', icon: Icons.hotel),
+  Category(name: 'Electronics', icon: Icons.devices),
+  Category(name: 'Hotel & Restaurant', icon: Icons.hotel),
   Category(name: 'Art and Craft', icon: Icons.architecture),
-  Category(name: 'Event', icon: Icons.event),
-  Category(name: 'Cinima', icon: Icons.movie),
+  Category(name: 'Events', icon: Icons.event),
+  Category(name: 'Cinema', icon: Icons.movie),
+  Category(name: 'Services', icon: Icons.build),
 ];

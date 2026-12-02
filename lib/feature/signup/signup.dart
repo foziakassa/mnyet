@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/app_theme.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class SignupPage extends StatefulWidget {
@@ -96,7 +96,7 @@ class _SignupPageState extends State<SignupPage> {
       prefixIcon: Icon(prefixIcon, color: primary),
       suffixIcon: suffixIcon,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         borderSide: BorderSide(color: primary, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
@@ -127,7 +127,10 @@ class _SignupPageState extends State<SignupPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.lg,
+            ),
             child: Form(
               key: _formKey,
               child: Column(
@@ -135,18 +138,16 @@ class _SignupPageState extends State<SignupPage> {
                 children: [
                   Text(
                     'Create your account',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      color: primary,
-                      fontFamily: GoogleFonts.islandMoments().fontFamily,
-                    ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(color: AppColors.primary),
                   ),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Enter your details to create your account',
-                    style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: AppColors.muted),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // Full Name
                   TextFormField(
@@ -311,9 +312,10 @@ class _SignupPageState extends State<SignupPage> {
                         child: Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text(
+                            Text(
                               'I agree to the ',
-                              style: TextStyle(fontSize: 13),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.text),
                             ),
                             GestureDetector(
                               onTap: () => context.push(AppRoutes.terms),
@@ -323,11 +325,15 @@ class _SignupPageState extends State<SignupPage> {
                                   color: primary,
                                   fontWeight: FontWeight.bold,
                                   decoration: TextDecoration.underline,
-                                  fontSize: 13,
+                                  fontSize: 12,
                                 ),
                               ),
                             ),
-                            const Text(' and ', style: TextStyle(fontSize: 13)),
+                            Text(
+                              ' and ',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.text),
+                            ),
                             GestureDetector(
                               onTap: () => context.push(AppRoutes.terms),
                               child: Text(
@@ -336,7 +342,7 @@ class _SignupPageState extends State<SignupPage> {
                                   color: primary,
                                   fontWeight: FontWeight.bold,
                                   decoration: TextDecoration.underline,
-                                  fontSize: 13,
+                                  fontSize: 12,
                                 ),
                               ),
                             ),
@@ -347,26 +353,21 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                   if (_showTermsError)
                     Padding(
-                      padding: const EdgeInsets.only(left: 14, top: 4),
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.md,
+                        top: AppSpacing.xs,
+                      ),
                       child: Text(
                         'You must agree to the Terms and Privacy Policy',
-                        style: TextStyle(
-                          color: Colors.red.shade700,
-                          fontSize: 12,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.danger),
                       ),
                     ),
                   const SizedBox(height: 24),
 
                   // Submit Button
                   FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    style: FilledButton.styleFrom(backgroundColor: primary),
                     onPressed: _isLoading ? null : _submit,
                     child: _isLoading
                         ? const SizedBox(
@@ -377,38 +378,29 @@ class _SignupPageState extends State<SignupPage> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text(
-                            'Create Account',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                        : const Text('Create Account'),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.lg),
 
                   // 3. Sign In Navigation
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Already have an account? ',
-                        style: TextStyle(fontSize: 14, color: Colors.black87),
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       GestureDetector(
                         onTap: () => context.go(AppRoutes.signin),
                         child: Text(
                           'Sign In',
-                          style: TextStyle(
-                            color: primary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: primary),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
               ),
             ),
