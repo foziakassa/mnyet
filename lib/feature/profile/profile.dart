@@ -103,7 +103,10 @@ class _ProfileState extends State<Profile> {
         onRefresh: _fetchProfile,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md,
+          ),
           child: Column(
             children: [
               if (_isLoading && _user == null)
@@ -116,10 +119,10 @@ class _ProfileState extends State<Profile> {
               // -----------------------------------------------------------
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.04),
@@ -146,16 +149,13 @@ class _ProfileState extends State<Profile> {
                           backgroundColor: AppColors.primary,
                           child: Text(
                             initials,
-                            style: const TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
+                            style: Theme.of(context).textTheme.headlineLarge
+                                ?.copyWith(color: Colors.white),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpacing.md),
 
                     // User Full Name — verified tick only when the
                     // backend says the account is active.
@@ -164,14 +164,10 @@ class _ProfileState extends State<Profile> {
                       children: [
                         Text(
                           fullName.isEmpty ? 'Your profile' : fullName,
-                          style: const TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.text,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         if (user?.isActive == true) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.sm),
                           const Icon(
                             Icons.verified,
                             color: AppColors.primary,
@@ -184,10 +180,10 @@ class _ProfileState extends State<Profile> {
 
                     // Role Badge
                     Container(
-                      margin: const EdgeInsets.only(bottom: 6),
+                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 2,
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.1),
@@ -209,13 +205,12 @@ class _ProfileState extends State<Profile> {
                           ? 'Add your details in Edit Profile'
                           : contactLine,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
+                      style: TextStyle(
                         fontWeight: FontWeight.w500,
                         color: AppColors.muted,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Edit Profile button (solid primary, per design)
                     SizedBox(
@@ -233,17 +228,14 @@ class _ProfileState extends State<Profile> {
                         icon: const Icon(Icons.edit_outlined, size: 18),
                         label: const Text(
                           'Edit Profile',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.md),
 
               // -----------------------------------------------------------
               // Bottom Card: Options & Navigation Menu
@@ -251,12 +243,12 @@ class _ProfileState extends State<Profile> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.04),
@@ -364,7 +356,7 @@ class _ProfileState extends State<Profile> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.lg),
 
               // Footer Text
               const Text(
@@ -410,7 +402,10 @@ class _ProfileMenuItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.sm,
+        ),
         child: Row(
           children: [
             if (icon != null) ...[
@@ -421,7 +416,7 @@ class _ProfileMenuItem extends StatelessWidget {
                     : colors['primary'],
                 size: 22,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.md),
             ],
 
             // Title & optional subtitle
@@ -432,22 +427,15 @@ class _ProfileMenuItem extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: isDestructive
                           ? const Color(0xFFE53935)
-                          : const Color(0xFF0F172A),
+                          : AppColors.text,
                     ),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF94A3B8),
-                      ),
-                    ),
+                    Text(subtitle!, style: TextStyle(color: AppColors.muted)),
                   ],
                 ],
               ),
@@ -457,8 +445,8 @@ class _ProfileMenuItem extends StatelessWidget {
             if (badgeText != null) ...[
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.1),
@@ -473,17 +461,16 @@ class _ProfileMenuItem extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.sm),
             ],
 
             // Version text or Chevron
             if (versionText != null)
               Text(
                 versionText!,
-                style: const TextStyle(
-                  fontSize: 12,
+                style: TextStyle(
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF94A3B8),
+                  color: AppColors.muted,
                 ),
               )
             else

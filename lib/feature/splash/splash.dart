@@ -42,16 +42,13 @@ class _SplashPageState extends State<SplashPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text('mnYet', style: AppTheme.wordmarkStyle(fontSize: 72)),
-              const SizedBox(height: 12),
-              const Text(
+              const SizedBox(height: AppSpacing.md),
+              Text(
                 'Where to find what',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: Colors.white),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpacing.xl),
               const CircularProgressIndicator(color: Colors.white),
             ],
           ),

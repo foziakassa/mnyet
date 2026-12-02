@@ -50,14 +50,7 @@ class MainShell extends StatelessWidget {
                       },
                     )
                   : null),
-        title: const Text(
-          'mnYet',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
+        title: const Text('mnYet'),
         actions: isProfile
             ? [
                 IconButton(

@@ -20,7 +20,7 @@ class FavoritesPage extends StatelessWidget {
         if (favorites.isEmpty) {
           return const Center(
             child: Padding(
-              padding: EdgeInsets.all(32),
+              padding: EdgeInsets.all(AppSpacing.xl),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -28,7 +28,7 @@ class FavoritesPage extends StatelessWidget {
                   SizedBox(height: 16),
                   Text(
                     'No favorites yet',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
                   ),
                   SizedBox(height: 8),
                   Text(
@@ -45,7 +45,7 @@ class FavoritesPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           itemCount: favorites.length,
           itemBuilder: (context, index) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: ListingCard(listing: favorites[index]),
           ),
         );

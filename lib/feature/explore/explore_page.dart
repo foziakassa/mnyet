@@ -44,11 +44,11 @@ class _ExplorePageState extends State<ExplorePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Explore Addis Ababa',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           TextField(
             onChanged: (value) => setState(() => _query = value),
             decoration: const InputDecoration(
@@ -56,7 +56,7 @@ class _ExplorePageState extends State<ExplorePage> {
               prefixIcon: Icon(Icons.search),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -77,7 +77,7 @@ class _ExplorePageState extends State<ExplorePage> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.md),
           if (visible.isEmpty)
             const Center(
               child: Padding(
@@ -91,7 +91,7 @@ class _ExplorePageState extends State<ExplorePage> {
           else
             ...visible.map(
               (listing) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: ListingCard(listing: listing),
               ),
             ),

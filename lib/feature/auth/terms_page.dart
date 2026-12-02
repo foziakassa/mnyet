@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnyet/shared/constant/app_theme.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class TermsPage extends StatelessWidget {
@@ -21,30 +22,32 @@ class TermsPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: const [
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
             Text(
               'Terms of Service',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'By using mnYet, you agree to these terms. mnYet provides a marketplace '
               'connecting buyers and marketers. Users are responsible for the listings '
               'and transactions conducted through the platform.',
-              style: TextStyle(fontSize: 14, height: 1.5, color: Colors.black87),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(height: 1.5),
             ),
-            SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Privacy Policy',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'We respect your privacy. Your personal information, such as your full name '
               'and phone number, is securely stored and used strictly for identity '
               'verification and connecting you with other users.',
-              style: TextStyle(fontSize: 14, height: 1.5, color: Colors.black87),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(height: 1.5),
             ),
           ],
         ),

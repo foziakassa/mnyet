@@ -79,32 +79,26 @@ class DetailPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     shown?.name ?? title,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
                 if (shown != null) ...[
                   const Icon(Icons.star, color: Colors.amber, size: 18),
                   Text(
                     shown.rating.toStringAsFixed(1),
-                    style: const TextStyle(fontSize: 15),
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             if (shown != null) ...[
               Text(
                 shown.formattedPrice,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: AppColors.primary),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 '${shown.location} · ${shown.distance}',
                 style: const TextStyle(color: AppColors.muted),
@@ -132,10 +126,7 @@ class DetailPage extends StatelessWidget {
                         ),
                         const Text(
                           'Seller',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
-                          ),
+                          style: TextStyle(color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -147,13 +138,10 @@ class DetailPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text(
-                'About',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
+              Text('About', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
               Text(shown.description),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   const Icon(

@@ -55,7 +55,7 @@ class ListingCard extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,42 +64,31 @@ class ListingCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           listing.name,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
                       const Icon(Icons.star, color: Colors.amber, size: 16),
                       Text(
                         listing.rating.toStringAsFixed(1),
-                        style: const TextStyle(fontSize: 13),
+                        style: Theme.of(context).textTheme.labelMedium,
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     listing.formattedPrice,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: AppColors.primary),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${listing.location} · ${listing.distance}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Seller: ${listing.seller}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ),

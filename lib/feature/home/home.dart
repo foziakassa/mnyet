@@ -16,29 +16,26 @@ class CategoriesView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Find what you need, nearby',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           const TextField(
             decoration: InputDecoration(
               hintText: 'Search shops, services, events…',
               prefixIcon: Icon(Icons.search),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.sm),
           const Chip(
             label: Text('Addis Ababa'),
             avatar: Icon(Icons.location_on, size: 16, color: AppColors.primary),
             backgroundColor: AppColors.surface,
           ),
-          const SizedBox(height: 20),
-          const Text(
-            'Categories',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Categories', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -64,17 +61,14 @@ class CategoriesView extends StatelessWidget {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 20),
-          const Text(
-            'Near you',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Near you', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
           ...sampleListings
               .take(3)
               .map(
                 (listing) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: ListingCard(listing: listing),
                 ),
               ),
