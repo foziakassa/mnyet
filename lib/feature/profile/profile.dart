@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mnyet/domain/model/user_model.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/app_theme.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class Profile extends StatefulWidget {
@@ -14,6 +15,7 @@ class Profile extends StatefulWidget {
 
 class _ProfileState extends State<Profile> {
   bool _isLoading = false;
+  bool _amharic = false;
   UserModel? _user;
 
   @override
@@ -71,14 +73,29 @@ class _ProfileState extends State<Profile> {
   @override
   Widget build(BuildContext context) {
     final user = _user ?? userRepository.currentUser;
+    // No invented personal details: when the backend has no user yet,
+    // show an initials avatar and prompt to add details instead of a
+    // fake name, phone number or example.com email.
     final String fullName = user?.fullName.isNotEmpty == true
         ? user!.fullName
-        : 'Fozia Kassa';
-    final String phone = user?.phone.isNotEmpty == true
-        ? user!.phone
-        : '+251 912 345 678';
-    final String role = user != null ? (user.isSeller ? 'Seller' : 'Buyer') : 'Buyer';
-    final String email = user?.email ?? '${phone.replaceAll('+', '')}@example.com';
+        : '';
+    final String phone = user?.phone ?? '';
+    final String? email = user?.email;
+    final String role = user != null
+        ? (user.isSeller ? 'Seller' : 'Buyer')
+        : 'Buyer';
+    final String initials = fullName.isEmpty
+        ? '?'
+        : fullName
+              .split(' ')
+              .where((part) => part.isNotEmpty)
+              .take(2)
+              .map((part) => part[0].toUpperCase())
+              .join();
+    final String contactLine = [
+      if (phone.isNotEmpty) phone,
+      if (email != null && email.isNotEmpty) email,
+    ].join(' • ');
 
     return Scaffold(
       backgroundColor: colors['background'] ?? const Color(0xFFF3F7FA),
@@ -113,74 +130,54 @@ class _ProfileState extends State<Profile> {
                 ),
                 child: Column(
                   children: [
-                    // Circular Avatar with Teal Ring & Camera Badge
+                    // Initials avatar — no photo yet, no stock photo.
                     Center(
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFF38B2AC),
-                                width: 3,
-                              ),
-                            ),
-                            child: CircleAvatar(
-                              radius: 46,
-                              backgroundColor: colors['primary'],
-                              backgroundImage: const NetworkImage(
-                                'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300',
-                              ),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primary,
+                            width: 3,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 46,
+                          backgroundColor: AppColors.primary,
+                          child: Text(
+                            initials,
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
-                          Positioned(
-                            bottom: 2,
-                            right: 2,
-                            child: GestureDetector(
-                              onTap: () {},
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF1E5B7A),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.camera_alt,
-                                  color: Colors.white,
-                                  size: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
 
-                    // User Full Name + Verified Checkmark
+                    // User Full Name — verified tick only when the
+                    // backend says the account is active.
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          fullName,
+                          fullName.isEmpty ? 'Your profile' : fullName,
                           style: const TextStyle(
                             fontSize: 21,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0F172A),
+                            color: AppColors.text,
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        const Icon(
-                          Icons.verified,
-                          color: Color(0xFF0288D1),
-                          size: 20,
-                        ),
+                        if (user?.isActive == true) ...[
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.verified,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -188,9 +185,12 @@ class _ProfileState extends State<Profile> {
                     // Role Badge
                     Container(
                       margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: colors['primary']?.withValues(alpha: 0.1) ?? const Color(0xFFE0F2F1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -198,64 +198,44 @@ class _ProfileState extends State<Profile> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: colors['primary'] ?? const Color(0xFF00796B),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
 
-                    // Phone and Email
+                    // Phone and Email — only what the account has.
                     Text(
-                      '$phone • $email',
+                      contactLine.isEmpty
+                          ? 'Add your details in Edit Profile'
+                          : contactLine,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF64748B),
+                        color: AppColors.muted,
                       ),
                     ),
                     const SizedBox(height: 18),
 
-                    // Edit Profile Gradient Button
-                    Container(
+                    // Edit Profile button (solid primary, per design)
+                    SizedBox(
                       width: double.infinity,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF5B9BAE), Color(0xFF1A5674)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF1A5674).withValues(alpha: 0.22),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () {},
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.edit_outlined,
-                                color: Colors.white,
-                                size: 18,
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Edit Profile is not available yet.',
                               ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Edit Profile',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text(
+                          'Edit Profile',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -270,7 +250,10 @@ class _ProfileState extends State<Profile> {
               // -----------------------------------------------------------
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
@@ -284,7 +267,25 @@ class _ProfileState extends State<Profile> {
                 ),
                 child: Column(
                   children: [
-                    // 1. Saved Favorites
+                    // 1. My Listings
+                    _ProfileMenuItem(
+                      icon: Icons.storefront_outlined,
+                      title: 'My Listings',
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('My Listings is not available yet.'),
+                          ),
+                        );
+                      },
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      color: Color(0xFFF1F5F9),
+                    ),
+
+                    // 2. Saved Favorites
                     _ProfileMenuItem(
                       icon: Icons.favorite_border,
                       title: 'Saved Favorites',
@@ -296,13 +297,25 @@ class _ProfileState extends State<Profile> {
                       color: Color(0xFFF1F5F9),
                     ),
 
-                    // 2. Language / ቋንቋ
+                    // Language / ቋንቋ — UI toggle only for v1; it does
+                    // not translate the whole app yet.
                     _ProfileMenuItem(
                       icon: Icons.translate,
                       title: 'Language / ቋንቋ',
                       subtitle: 'English (US) & አማርኛ',
-                      badgeText: 'English',
-                      onTap: () {},
+                      badgeText: _amharic ? 'አማርኛ' : 'English',
+                      onTap: () {
+                        setState(() => _amharic = !_amharic);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              _amharic
+                                  ? 'Language set to አማርኛ (app text stays in English for now).'
+                                  : 'Language set to English.',
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const Divider(
                       height: 1,
@@ -310,11 +323,17 @@ class _ProfileState extends State<Profile> {
                       color: Color(0xFFF1F5F9),
                     ),
 
-                    // 3. Help & FAQ
+                    // Help & FAQ
                     _ProfileMenuItem(
                       icon: Icons.help_outline,
                       title: 'Help & FAQ',
-                      onTap: () {},
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Help & FAQ is not available yet.'),
+                          ),
+                        );
+                      },
                     ),
                     const Divider(
                       height: 1,
@@ -339,7 +358,7 @@ class _ProfileState extends State<Profile> {
                       icon: Icons.logout,
                       title: 'Log Out',
                       isDestructive: true,
-                      versionText: 'v2.4.1',
+                      versionText: 'v1.0.0',
                       onTap: () => _confirmLogout(context),
                     ),
                   ],
@@ -354,7 +373,7 @@ class _ProfileState extends State<Profile> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF94A3B8),
+                  color: AppColors.muted,
                 ),
               ),
               const SizedBox(height: 16),
@@ -397,7 +416,9 @@ class _ProfileMenuItem extends StatelessWidget {
             if (icon != null) ...[
               Icon(
                 icon,
-                color: isDestructive ? const Color(0xFFE53935) : colors['primary'],
+                color: isDestructive
+                    ? const Color(0xFFE53935)
+                    : colors['primary'],
                 size: 22,
               ),
               const SizedBox(width: 14),
@@ -440,7 +461,7 @@ class _ProfileMenuItem extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE0F2F1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -448,7 +469,7 @@ class _ProfileMenuItem extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF00796B),
+                    color: AppColors.primary,
                   ),
                 ),
               ),

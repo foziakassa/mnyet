@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mnyet/routes/app_routes.dart';
-import 'package:mnyet/shared/constant/color.dart';
 import 'package:mnyet/shared/widgets/app_bottom_nav_bar.dart';
 
 class MainShell extends StatelessWidget {
@@ -16,23 +14,20 @@ class MainShell extends StatelessWidget {
     final bool isRootTab =
         location == AppRoutes.home ||
         location == AppRoutes.explore ||
-        location == AppRoutes.chat ||
         location == AppRoutes.favorites ||
-        location == AppRoutes.settings;
-    final bool isProfile =
-        location == AppRoutes.profile || location == AppRoutes.settings;
+        location == AppRoutes.profile;
+    final bool isProfile = location == AppRoutes.profile;
     final bool canPop = !isRootTab || context.canPop();
 
     return Scaffold(
-      backgroundColor: colors['background'],
       appBar: AppBar(
-        backgroundColor: colors['primary'],
-        elevation: 0,
         leading: isProfile
             ? IconButton(
-                icon: Icon(
+                // White on the primary app bar — the old code used
+                // the primary colour here, so the arrow was invisible.
+                icon: const Icon(
                   Icons.arrow_back_ios_new,
-                  color: colors['primary'],
+                  color: Colors.white,
                   size: 20,
                 ),
                 onPressed: () {
@@ -55,53 +50,31 @@ class MainShell extends StatelessWidget {
                       },
                     )
                   : null),
-        title: Text(
+        title: const Text(
           'mnYet',
           style: TextStyle(
-            fontSize: 40,
+            fontSize: 22,
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            fontFamily: GoogleFonts.islandMoments().fontFamily,
           ),
         ),
         actions: isProfile
             ? [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: colors['primary'],
-                    shape: BoxShape.circle,
+                IconButton(
+                  icon: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: Colors.white,
+                    size: 26,
                   ),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(
-                          Icons.notifications_none_rounded,
-                          color: Colors.white,
-                          size: 26,
-                        ),
-                        onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Notifications are not available yet.'),
                       ),
-                      Positioned(
-                        top: 7,
-                        right: 7,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFFB300),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 8),
               ]
             : [
                 IconButton(
