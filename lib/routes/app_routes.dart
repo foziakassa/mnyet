@@ -5,6 +5,7 @@ import 'package:mnyet/feature/auth/terms_page.dart';
 import 'package:mnyet/feature/details/detail_page.dart';
 import 'package:mnyet/feature/home/home.dart';
 import 'package:mnyet/feature/main_shell/main_shell.dart';
+import 'package:mnyet/feature/profile/edit_profile_page.dart';
 import 'package:mnyet/feature/profile/profile.dart';
 import 'package:mnyet/feature/signup/signup.dart';
 import 'package:mnyet/feature/splash/splash.dart';
@@ -20,6 +21,7 @@ class AppRoutes {
   static const String favorites = '/favorites';
   static const String settings = '/settings';
   static const String profile = '/profile';
+  static const String editProfile = '/edit-profile';
   static const String explore = '/explore';
   static const String details = '/details/:name';
 
@@ -49,6 +51,10 @@ class AppRoutes {
       GoRoute(
         path: terms,
         builder: (context, state) => const TermsPage(),
+      ),
+      GoRoute(
+        path: editProfile,
+        builder: (context, state) => const EditProfilePage(),
       ),
 
       // All app pages (tabs, details, profile, future pages) are configured inside this shell.

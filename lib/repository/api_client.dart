@@ -50,7 +50,8 @@ class ApiClient {
         final path = error.requestOptions.path;
         final isAuthEndpoint = path.contains(ApiEndpoints.login) ||
             path.contains(ApiEndpoints.refreshToken) ||
-            path.contains(ApiEndpoints.register);
+            path == ApiEndpoints.register ||
+            path.endsWith('/${ApiEndpoints.register}');
 
         if (statusCode == 401 && !isAuthEndpoint) {
           final isAlreadyRetried = error.requestOptions.extra['retried'] == true;
@@ -142,6 +143,20 @@ class ApiClient {
   }) {
     return _dio.get<T>(
       path,
+      queryParameters: queryParameters,
+      options: options,
+    );
+  }
+
+  static Future<Response<T>> put<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) {
+    return _dio.put<T>(
+      path,
+      data: data,
       queryParameters: queryParameters,
       options: options,
     );

@@ -39,6 +39,15 @@ class _ProfileState extends State<Profile> {
     }
   }
 
+  Future<void> _openEditProfile(BuildContext context) async {
+    final updatedUser = await context.push<UserModel>(AppRoutes.editProfile);
+    if (updatedUser != null && mounted) {
+      setState(() {
+        _user = updatedUser;
+      });
+    }
+  }
+
   void _confirmLogout(BuildContext context) {
     showDialog(
       context: context,
@@ -73,12 +82,13 @@ class _ProfileState extends State<Profile> {
     final user = _user ?? userRepository.currentUser;
     final String fullName = user?.fullName.isNotEmpty == true
         ? user!.fullName
-        : 'Fozia Kassa';
-    final String phone = user?.phone.isNotEmpty == true
-        ? user!.phone
-        : '+251 912 345 678';
-    final String role = user != null ? (user.isSeller ? 'Seller' : 'Buyer') : 'Buyer';
-    final String email = user?.email ?? '${phone.replaceAll('+', '')}@example.com';
+        : '';
+    final String phone = user?.phone.isNotEmpty == true ? user!.phone : '';
+    final String role = user != null
+        ? (user.isSeller ? 'Seller' : 'Buyer')
+        : 'Buyer';
+    final String email =
+        user?.email ?? '${phone.replaceAll('+', '')}@example.com';
 
     return Scaffold(
       backgroundColor: colors['background'] ?? const Color(0xFFF3F7FA),
@@ -139,7 +149,7 @@ class _ProfileState extends State<Profile> {
                             bottom: 2,
                             right: 2,
                             child: GestureDetector(
-                              onTap: () {},
+                              onTap: () => _openEditProfile(context),
                               child: Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
@@ -188,9 +198,14 @@ class _ProfileState extends State<Profile> {
                     // Role Badge
                     Container(
                       margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: colors['primary']?.withValues(alpha: 0.1) ?? const Color(0xFFE0F2F1),
+                        color:
+                            colors['primary']?.withValues(alpha: 0.1) ??
+                            const Color(0xFFE0F2F1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -227,7 +242,8 @@ class _ProfileState extends State<Profile> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1A5674).withValues(alpha: 0.22),
+                            color: const Color(0xFF1A5674)
+                                .withValues(alpha: 0.22),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
@@ -237,7 +253,7 @@ class _ProfileState extends State<Profile> {
                         color: Colors.transparent,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
-                          onTap: () {},
+                          onTap: () => _openEditProfile(context),
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -270,7 +286,10 @@ class _ProfileState extends State<Profile> {
               // -----------------------------------------------------------
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
@@ -397,7 +416,9 @@ class _ProfileMenuItem extends StatelessWidget {
             if (icon != null) ...[
               Icon(
                 icon,
-                color: isDestructive ? const Color(0xFFE53935) : colors['primary'],
+                color: isDestructive
+                    ? const Color(0xFFE53935)
+                    : colors['primary'],
                 size: 22,
               ),
               const SizedBox(width: 14),

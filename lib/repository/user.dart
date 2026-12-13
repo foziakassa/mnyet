@@ -10,6 +10,11 @@ enum UserRole { marketer, buyer, seller }
 class AuthApiService {
   const AuthApiService();
 
+  String _normalizeRole(String role) {
+    final lower = role.toLowerCase();
+    return (lower == 'marketer' || lower == 'seller') ? 'seller' : 'buyer';
+  }
+
   Future<UserModel> createUser({
     required String fullName,
     required String phone,
@@ -17,7 +22,7 @@ class AuthApiService {
     String role = 'buyer',
   }) async {
     // Map marketer -> seller for backend API compatibility
-    final backendRole = (role.toLowerCase() == 'marketer' || role.toLowerCase() == 'seller') ? 'seller' : 'buyer';
+    final backendRole = _normalizeRole(role);
 
     final response = await ApiClient.post<Map<String, dynamic>>(
       ApiEndpoints.register,
@@ -76,6 +81,45 @@ class AuthApiService {
     }
 
     final user = UserModel.fromJson(data);
+    await TokenStorage.saveUser(user);
+    return user;
+  }
+
+  Future<UserModel> updateMe({
+    required String fullName,
+    required String phone,
+    String? password,
+    String role = 'buyer',
+  }) async {
+    final backendRole = _normalizeRole(role);
+    final payload = <String, dynamic>{
+      'fullName': fullName.trim(),
+      'phone': phone.trim(),
+      if (password != null && password.isNotEmpty) 'password': password,
+      'role': backendRole,
+    };
+
+    final response = await ApiClient.put<Map<String, dynamic>>(
+      ApiEndpoints.me,
+      data: payload,
+    );
+
+    final rawData = response.data;
+    final dataField = rawData?['data'];
+    Map<String, dynamic>? userMap;
+    if (dataField is Map<String, dynamic>) {
+      userMap = dataField['user'] is Map<String, dynamic>
+          ? dataField['user'] as Map<String, dynamic>
+          : dataField;
+    } else if (rawData != null && rawData.containsKey('fullName')) {
+      userMap = rawData;
+    }
+
+    if (userMap == null) {
+      throw Exception(rawData?['message'] ?? 'Failed to update profile');
+    }
+
+    final user = UserModel.fromJson(userMap);
     await TokenStorage.saveUser(user);
     return user;
   }
@@ -164,6 +208,22 @@ class UserRepository {
 
   Future<UserModel> fetchMe() async {
     final user = await _apiService.getMe();
+    currentUser = user;
+    return user;
+  }
+
+  Future<UserModel> updateProfile({
+    required String fullName,
+    required String phoneNumber,
+    required UserRole role,
+    String? password,
+  }) async {
+    final user = await _apiService.updateMe(
+      fullName: fullName,
+      phone: phoneNumber,
+      password: password,
+      role: role == UserRole.buyer ? 'buyer' : 'seller',
+    );
     currentUser = user;
     return user;
   }
