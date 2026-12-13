@@ -1,67 +1,207 @@
-enum UserRole { marketer, buyer }
+import 'package:dio/dio.dart';
+import './api_client.dart';
+import './token_storage.dart';
+import '../domain/model/auth_response_model.dart';
+import '../domain/model/user_model.dart';
+import '../shared/constant/network.dart';
 
-class AppUser {
-  final String fullName;
-  final String phoneNumber;
-  final UserRole role;
-  final String? email;
-  final String? password;
-  final bool isVerified;
+enum UserRole { marketer, buyer, seller }
 
-  const AppUser({
-    required this.fullName,
-    required this.phoneNumber,
-    required this.role,
-    this.email,
-    this.password,
-    this.isVerified = false,
-  });
-}
+class AuthApiService {
+  const AuthApiService();
 
-class UserRepository {
-  final List<AppUser> users = [
-    const AppUser(
-      fullName: 'Abebe Bikila',
-      phoneNumber: '+251 912 345 678',
-      email: 'abebe@example.com',
-      role: UserRole.buyer,
-      isVerified: true,
-    ),
-    const AppUser(
-      fullName: 'Sara Bekele',
-      phoneNumber: '0911000001',
-      email: 'sara@example.com',
-      role: UserRole.buyer,
-    ),
-    const AppUser(
-      fullName: 'Abel Tesfaye',
-      phoneNumber: '0911000002',
-      email: 'abel@example.com',
-      role: UserRole.marketer,
-    ),
-  ];
-
-  late AppUser? currentUser = users.first;
-
-  AppUser signUp({
+  Future<UserModel> createUser({
     required String fullName,
-    required String phoneNumber,
-    required UserRole role,
-    String? email,
-    String? password,
-  }) {
-    final user = AppUser(
-      fullName: fullName.trim(),
-      phoneNumber: phoneNumber.trim(),
-      role: role,
-      email: email,
-      password: password,
-      isVerified: true,
+    required String phone,
+    required String password,
+    String role = 'buyer',
+  }) async {
+    // Map marketer -> seller for backend API compatibility
+    final backendRole = (role.toLowerCase() == 'marketer' || role.toLowerCase() == 'seller') ? 'seller' : 'buyer';
+
+    final response = await ApiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.register,
+      data: {
+        'fullName': fullName.trim(),
+        'phone': phone.trim(),
+        'password': password,
+        'role': backendRole,
+      },
     );
-    users.add(user);
-    currentUser = user;
+
+    final data = response.data?['data'] as Map<String, dynamic>?;
+    if (data == null) {
+      throw Exception(response.data?['message'] ?? 'Failed to create user');
+    }
+
+    return UserModel.fromJson(data);
+  }
+
+  Future<AuthResponseModel> login({
+    required String phone,
+    required String password,
+  }) async {
+    final response = await ApiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.login,
+      data: {
+        'phone': phone.trim(),
+        'password': password,
+      },
+    );
+
+    final responseData = response.data;
+    if (responseData == null) {
+      throw Exception('Empty login response from server');
+    }
+
+    final authModel = AuthResponseModel.fromJson(responseData);
+    if (authModel.accessToken.isNotEmpty) {
+      await TokenStorage.saveTokens(
+        accessToken: authModel.accessToken,
+        refreshToken: authModel.refreshToken,
+      );
+      await TokenStorage.saveUser(authModel.user);
+    }
+    return authModel;
+  }
+
+  Future<UserModel> getMe() async {
+    final response = await ApiClient.get<Map<String, dynamic>>(
+      ApiEndpoints.me,
+    );
+
+    final data = response.data?['data'] as Map<String, dynamic>?;
+    if (data == null) {
+      throw Exception(response.data?['message'] ?? 'Failed to fetch user profile');
+    }
+
+    final user = UserModel.fromJson(data);
+    await TokenStorage.saveUser(user);
     return user;
+  }
+
+  Future<AuthResponseModel> refreshToken() async {
+    final currentRefreshToken = await TokenStorage.getRefreshToken();
+    if (currentRefreshToken == null || currentRefreshToken.isEmpty) {
+      throw Exception('No refresh token available');
+    }
+
+    final response = await ApiClient.post<Map<String, dynamic>>(
+      ApiEndpoints.refreshToken,
+      data: {'refreshToken': currentRefreshToken},
+    );
+
+    final responseData = response.data;
+    if (responseData == null) {
+      throw Exception('Empty response from refresh token');
+    }
+
+    final authModel = AuthResponseModel.fromJson(responseData);
+    if (authModel.accessToken.isNotEmpty) {
+      await TokenStorage.saveTokens(
+        accessToken: authModel.accessToken,
+        refreshToken: authModel.refreshToken.isNotEmpty ? authModel.refreshToken : currentRefreshToken,
+      );
+    }
+    return authModel;
+  }
+
+  Future<void> logout() async {
+    final refreshToken = await TokenStorage.getRefreshToken();
+    try {
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        await ApiClient.post<Map<String, dynamic>>(
+          ApiEndpoints.logout,
+          data: {'refreshToken': refreshToken},
+        );
+      }
+    } catch (_) {
+      // Ignore network errors on logout
+    } finally {
+      await TokenStorage.clear();
+    }
   }
 }
 
+class UserRepository {
+  final AuthApiService _apiService;
+  UserModel? currentUser;
+
+  UserRepository({AuthApiService? apiService})
+      : _apiService = apiService ?? const AuthApiService();
+
+  Future<void> init() async {
+    currentUser = await TokenStorage.getSavedUser();
+  }
+
+  Future<UserModel> signUp({
+    required String fullName,
+    required String phoneNumber,
+    required UserRole role,
+    required String password,
+  }) async {
+    final user = await _apiService.createUser(
+      fullName: fullName,
+      phone: phoneNumber,
+      password: password,
+      role: role == UserRole.buyer ? 'buyer' : 'seller',
+    );
+    currentUser = user;
+    return user;
+  }
+
+  Future<AuthResponseModel> login({
+    required String phone,
+    required String password,
+  }) async {
+    final auth = await _apiService.login(
+      phone: phone,
+      password: password,
+    );
+    currentUser = auth.user;
+    return auth;
+  }
+
+  Future<UserModel> fetchMe() async {
+    final user = await _apiService.getMe();
+    currentUser = user;
+    return user;
+  }
+
+  Future<void> logout() async {
+    await _apiService.logout();
+    currentUser = null;
+  }
+}
+
+final authApiService = const AuthApiService();
 final userRepository = UserRepository();
+
+String getErrorMessage(dynamic error) {
+  if (error is DioException) {
+    final responseData = error.response?.data;
+    if (responseData is Map<String, dynamic>) {
+      if (responseData['errors'] is List) {
+        final errs = (responseData['errors'] as List)
+            .map((e) => e is Map ? e['message']?.toString() : e.toString())
+            .whereType<String>()
+            .toList();
+        if (errs.isNotEmpty) return errs.join('\n');
+      }
+      if (responseData['message'] != null) {
+        return responseData['message'].toString();
+      }
+    }
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout) {
+      return 'Connection timed out. Please try again.';
+    }
+    if (error.type == DioExceptionType.connectionError) {
+      return 'Cannot connect to server. Check your internet connection.';
+    }
+    if (error.response?.statusCode == 401) {
+      return 'Invalid credentials or session expired.';
+    }
+  }
+  return error.toString().replaceFirst('Exception: ', '');
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
@@ -16,6 +17,7 @@ class _SigninPageState extends State<SigninPage> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -24,9 +26,35 @@ class _SigninPageState extends State<SigninPage> {
     super.dispose();
   }
 
-  void _submit() {
-    if (_formKey.currentState?.validate() ?? false) {
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final auth = await userRepository.login(
+        phone: _phoneController.text,
+        password: _passwordController.text,
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Welcome back, ${auth.user.fullName}!'),
+          backgroundColor: Colors.green,
+        ),
+      );
       context.go(AppRoutes.home);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(getErrorMessage(e)),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -78,7 +106,7 @@ class _SigninPageState extends State<SigninPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Sign In',
+                    'mnYet',
                     style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.bold,
@@ -86,12 +114,16 @@ class _SigninPageState extends State<SigninPage> {
                       fontFamily: GoogleFonts.islandMoments().fontFamily,
                     ),
                   ),
-
-                  Text(
-                    'Enter your details to sign in',
-                    style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Welcome Back',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
-
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Sign in to continue',
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
                   const SizedBox(height: 28),
                   TextFormField(
                     controller: _phoneController,
@@ -99,7 +131,7 @@ class _SigninPageState extends State<SigninPage> {
                     decoration: _inputDecoration(
                       labelText: 'Phone number',
                       prefixIcon: Icons.phone_outlined,
-                      primary: primary.withOpacity(0.5),
+                      primary: primary,
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -115,7 +147,7 @@ class _SigninPageState extends State<SigninPage> {
                     decoration: _inputDecoration(
                       labelText: 'Password',
                       prefixIcon: Icons.lock_outline,
-                      primary: primary.withOpacity(0.5),
+                      primary: primary,
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -146,14 +178,23 @@ class _SigninPageState extends State<SigninPage> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: _submit,
-                    child: const Text(
-                      'Sign In',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    onPressed: _isLoading ? null : _submit,
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'Sign In',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                   const SizedBox(height: 20),
                   Row(
