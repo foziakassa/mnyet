@@ -50,6 +50,7 @@ class ApiClient {
         final path = error.requestOptions.path;
         final isAuthEndpoint = path.contains(ApiEndpoints.login) ||
             path.contains(ApiEndpoints.refreshToken) ||
+            path.contains(ApiEndpoints.logout) ||
             path == ApiEndpoints.register ||
             path.endsWith('/${ApiEndpoints.register}');
 

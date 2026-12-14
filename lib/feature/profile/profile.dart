@@ -49,30 +49,49 @@ class _ProfileState extends State<Profile> {
   }
 
   void _confirmLogout(BuildContext context) {
+    bool isLoggingOut = false;
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Log Out'),
-        content: const Text('Are you sure you want to log out from mnYet?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFE53935),
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Log Out'),
+          content: const Text('Are you sure you want to log out from mnYet?'),
+          actions: [
+            TextButton(
+              onPressed: isLoggingOut ? null : () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
             ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await userRepository.logout();
-              if (context.mounted) {
-                context.go(AppRoutes.signin);
-              }
-            },
-            child: const Text('Log Out'),
-          ),
-        ],
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFE53935),
+              ),
+              onPressed: isLoggingOut
+                  ? null
+                  : () async {
+                      setDialogState(() => isLoggingOut = true);
+                      await userRepository.logout();
+                      if (ctx.mounted) {
+                        Navigator.pop(ctx);
+                      }
+                      if (context.mounted) {
+                        context.go(AppRoutes.signin);
+                      }
+                    },
+              child: isLoggingOut
+                  ? const SizedBox(
+                      height: 16,
+                      width: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('Log Out'),
+            ),
+          ],
+        ),
       ),
     );
   }
