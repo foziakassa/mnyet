@@ -124,6 +124,27 @@ class AuthApiService {
     return user;
   }
 
+  Future<String> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await ApiClient.patch<Map<String, dynamic>>(
+      ApiEndpoints.updatePassword,
+      data: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      },
+    );
+
+    final responseData = response.data;
+    if (responseData != null && responseData['success'] == false) {
+      throw Exception(responseData['message'] ?? 'Failed to update password');
+    }
+
+    return responseData?['message']?.toString() ??
+        'Password updated successfully';
+  }
+
   Future<AuthResponseModel> refreshToken() async {
     final currentRefreshToken = await TokenStorage.getRefreshToken();
     if (currentRefreshToken == null || currentRefreshToken.isEmpty) {
@@ -226,6 +247,16 @@ class UserRepository {
     );
     currentUser = user;
     return user;
+  }
+
+  Future<String> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return _apiService.updatePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
   }
 
   Future<void> logout() async {

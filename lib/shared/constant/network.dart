@@ -9,5 +9,6 @@ class ApiEndpoints {
 
   // Users
   static const String me = 'users/me';
+  static const String updatePassword = 'users/me/password';
   static const String users = 'users';
 }
