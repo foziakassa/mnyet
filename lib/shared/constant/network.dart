@@ -14,4 +14,7 @@ class ApiEndpoints {
 
   // Categories
   static const String categories = 'categories';
+
+  // Listings
+  static const String listings = 'listings';
 }

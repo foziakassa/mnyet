@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mnyet/domain/model/post_model.dart';
+import 'package:mnyet/domain/model/category_model.dart';
+import 'package:mnyet/domain/model/listing_model.dart';
 import 'package:mnyet/feature/post/map_location_picker_page.dart';
+import 'package:mnyet/repository/catagory.dart';
+import 'package:mnyet/repository/listing_repository.dart';
 import 'package:mnyet/repository/location_service.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/shared/constant/color.dart';
@@ -45,6 +48,12 @@ class _CreatePostPageState extends State<CreatePostPage> {
   Timer? _searchDebounce;
   LatLng? _selectedLatLng;
   List<LocationSuggestion> _locationSuggestions = const [];
+  List<CategoryModel> _categories = const [];
+  List<CategoryModel> _subcategories = const [];
+  CategoryModel? _selectedCategory;
+  CategoryModel? _selectedSubcategory;
+  bool _isLoadingCategories = false;
+  bool _isLoadingSubcategories = false;
   bool _isSearchingLocation = false;
   bool _isSubmitting = false;
   bool _showImageError = false;
@@ -55,6 +64,51 @@ class _CreatePostPageState extends State<CreatePostPage> {
     final user = userRepository.currentUser;
     if (user != null && user.fullName.isNotEmpty) {
       _nameController.text = user.fullName;
+    }
+    _categories = categoryRepository.cachedCategories
+        .where((c) => c.isActive)
+        .toList();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    setState(() => _isLoadingCategories = true);
+    try {
+      final fetched = await categoryRepository.fetchCategories(
+        parentId: 'root',
+      );
+      if (!mounted) return;
+      setState(() {
+        _categories = fetched.where((c) => c.isActive).toList();
+      });
+    } catch (_) {
+      // Keep cached categories if any
+    } finally {
+      if (mounted) setState(() => _isLoadingCategories = false);
+    }
+  }
+
+  Future<void> _onCategorySelected(CategoryModel? category) async {
+    setState(() {
+      _selectedCategory = category;
+      _selectedSubcategory = null;
+      _subcategories = const [];
+    });
+    if (category == null) return;
+
+    setState(() => _isLoadingSubcategories = true);
+    try {
+      final fetched = await categoryRepository.fetchCategories(
+        parentId: category.id,
+      );
+      if (!mounted) return;
+      setState(() {
+        _subcategories = fetched.where((c) => c.isActive).toList();
+      });
+    } catch (_) {
+      // Ignore subcategory load error and allow retry on re-select
+    } finally {
+      if (mounted) setState(() => _isLoadingSubcategories = false);
     }
   }
 
@@ -191,43 +245,81 @@ class _CreatePostPageState extends State<CreatePostPage> {
     });
   }
 
+  num _parsePrice(String raw) {
+    final parsed = double.parse(raw.trim());
+    if (parsed == parsed.roundToDouble()) {
+      return parsed.toInt();
+    }
+    return parsed;
+  }
+
+  void _resetForm() {
+    _shopNameController.clear();
+    _locationController.clear();
+    _descriptionController.clear();
+    for (final item in _serviceItems) {
+      item.dispose();
+    }
+    setState(() {
+      _serviceItems
+        ..clear()
+        ..add(_ServiceItemEntry());
+      _selectedImages.clear();
+      _selectedLatLng = null;
+      _locationSuggestions = const [];
+      _selectedCategory = null;
+      _selectedSubcategory = null;
+      _subcategories = const [];
+      _showImageError = false;
+    });
+  }
+
   Future<void> _submit() async {
     final formValid = _formKey.currentState?.validate() ?? false;
     final hasImages = _selectedImages.isNotEmpty;
     setState(() => _showImageError = !hasImages);
 
-    if (!formValid || !hasImages) return;
+    if (!formValid || !hasImages || _selectedCategory == null) return;
 
     setState(() => _isSubmitting = true);
     try {
-      final items = _serviceItems.map((entry) {
-        final min = double.parse(entry.minPriceController.text.trim());
-        final max = double.parse(entry.maxPriceController.text.trim());
-        return ServicePriceItem(
+      final services = _serviceItems.map((entry) {
+        return ListingServiceItemModel(
           name: entry.nameController.text.trim(),
-          minPrice: min,
-          maxPrice: max,
+          minPrice: _parsePrice(entry.minPriceController.text),
+          maxPrice: _parsePrice(entry.maxPriceController.text),
+          currency: 'ETB',
         );
       }).toList();
 
-      final post = SellerPostModel(
-        name: _nameController.text.trim(),
-        locationAddress: _locationController.text.trim(),
-        latitude: _selectedLatLng?.latitude,
-        longitude: _selectedLatLng?.longitude,
-        serviceOrShopName: _shopNameController.text.trim(),
-        items: items,
+      final response = await listingRepository.createListing(
+        categoryId: _selectedCategory!.id,
+        subcategoryId: _selectedSubcategory?.id,
+        name: _shopNameController.text.trim(),
         description: _descriptionController.text.trim(),
-        imagePaths: _selectedImages.map((img) => img.path).toList(),
+        serviceLocation: _locationController.text.trim(),
+        services: services,
+        images: List<XFile>.from(_selectedImages),
       );
 
       if (!mounted) return;
+      _resetForm();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Post prepared for "${post.serviceOrShopName}" (${post.items.length} item(s), ${post.imagePaths.length} photo(s)).',
+            response.message.isNotEmpty
+                ? response.message
+                : 'Listing created successfully',
           ),
           backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(getErrorMessage(e)),
+          backgroundColor: Colors.red.shade700,
         ),
       );
     } finally {
@@ -334,19 +426,94 @@ class _CreatePostPageState extends State<CreatePostPage> {
               ),
               const SizedBox(height: 16),
 
-              // 1. Name & Service/Shop Name
+              // 1. Category, Subcategory, Name & Service/Shop Name
               _sectionCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Business Info',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
-                      ),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Business Info',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                        ),
+                        if (_isLoadingCategories)
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                      ],
                     ),
+                    const SizedBox(height: 14),
+                    _fieldLabel('Category'),
+                    DropdownButtonFormField<CategoryModel>(
+                      key: ValueKey(_selectedCategory?.id),
+                      initialValue: _selectedCategory,
+                      isExpanded: true,
+                      decoration: _inputDecoration(
+                        hintText: 'Select category',
+                        prefixIcon: Icons.category_outlined,
+                        primary: primary,
+                      ),
+                      items: _categories
+                          .map(
+                            (category) => DropdownMenuItem(
+                              value: category,
+                              child: Text(category.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _onCategorySelected,
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Please select a category';
+                        }
+                        return null;
+                      },
+                    ),
+                    if (_isLoadingSubcategories) ...[
+                      const SizedBox(height: 12),
+                      const LinearProgressIndicator(minHeight: 2),
+                    ] else if (_subcategories.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      _fieldLabel('Subcategory'),
+                      DropdownButtonFormField<CategoryModel>(
+                        key: ValueKey(
+                          'sub_${_selectedCategory?.id}_${_selectedSubcategory?.id}',
+                        ),
+                        initialValue: _selectedSubcategory,
+                        isExpanded: true,
+                        decoration: _inputDecoration(
+                          hintText: 'Select subcategory',
+                          prefixIcon: Icons.subdirectory_arrow_right,
+                          primary: primary,
+                        ),
+                        items: _subcategories
+                            .map(
+                              (sub) => DropdownMenuItem(
+                                value: sub,
+                                child: Text(sub.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          setState(() => _selectedSubcategory = value);
+                        },
+                        validator: (value) {
+                          if (_subcategories.isNotEmpty && value == null) {
+                            return 'Please select a subcategory';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     _fieldLabel('Name'),
                     TextFormField(
@@ -370,7 +537,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                       controller: _shopNameController,
                       textCapitalization: TextCapitalization.words,
                       decoration: _inputDecoration(
-                        hintText: 'e.g. Addis Auto Care or Fozia Boutique',
+                        hintText: 'e.g. ProFix Mobile & Laptop Repair',
                         prefixIcon: Icons.storefront_outlined,
                         primary: primary,
                       ),
