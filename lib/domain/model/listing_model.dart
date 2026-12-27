@@ -146,3 +146,66 @@ class CreateListingResponseModel {
     );
   }
 }
+
+class ListingsResponseModel {
+  const ListingsResponseModel({
+    required this.success,
+    required this.message,
+    required this.data,
+    this.page,
+    this.totalPages,
+    this.total,
+  });
+
+  final bool success;
+  final String message;
+  final List<ListingModel> data;
+  final int? page;
+  final int? totalPages;
+  final int? total;
+
+  factory ListingsResponseModel.fromJson(Map<String, dynamic> json) {
+    final rawData = json['data'];
+    List<dynamic> rawList = const [];
+    int? page;
+    int? totalPages;
+    int? total;
+
+    if (rawData is List) {
+      rawList = rawData;
+    } else if (rawData is Map<String, dynamic>) {
+      final nested =
+          rawData['listings'] ??
+          rawData['items'] ??
+          rawData['data'] ??
+          rawData['rows'];
+      if (nested is List) {
+        rawList = nested;
+      }
+      page = (rawData['page'] as num?)?.toInt();
+      totalPages = (rawData['totalPages'] as num?)?.toInt();
+      total = (rawData['total'] as num?)?.toInt();
+    }
+
+    final pagination = json['pagination'] ?? json['meta'];
+    if (pagination is Map<String, dynamic>) {
+      page ??= (pagination['page'] as num?)?.toInt();
+      totalPages ??= (pagination['totalPages'] as num?)?.toInt();
+      total ??= (pagination['total'] as num?)?.toInt();
+    }
+
+    final listings = rawList
+        .whereType<Map<String, dynamic>>()
+        .map(ListingModel.fromJson)
+        .toList();
+
+    return ListingsResponseModel(
+      success: json['success'] as bool? ?? false,
+      message: json['message'] as String? ?? '',
+      data: listings,
+      page: page,
+      totalPages: totalPages,
+      total: total,
+    );
+  }
+}

@@ -84,6 +84,39 @@ class ListingApiService {
 
     return parsed;
   }
+
+  Future<ListingsResponseModel> getListings({
+    required String categoryId,
+    bool isActive = true,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final response = await ApiClient.get<Map<String, dynamic>>(
+      ApiEndpoints.listings,
+      queryParameters: {
+        'categoryId': categoryId,
+        'isActive': isActive,
+        'page': page,
+        'limit': limit,
+      },
+    );
+
+    final responseData = response.data;
+    if (responseData == null) {
+      throw Exception('Empty response while fetching listings');
+    }
+
+    final parsed = ListingsResponseModel.fromJson(responseData);
+    if (!parsed.success) {
+      throw Exception(
+        parsed.message.isNotEmpty
+            ? parsed.message
+            : 'Failed to fetch listings',
+      );
+    }
+
+    return parsed;
+  }
 }
 
 class ListingRepository {
@@ -109,6 +142,20 @@ class ListingRepository {
       serviceLocation: serviceLocation,
       services: services,
       images: images,
+    );
+  }
+
+  Future<ListingsResponseModel> getListings({
+    required String categoryId,
+    bool isActive = true,
+    int page = 1,
+    int limit = 20,
+  }) {
+    return _apiService.getListings(
+      categoryId: categoryId,
+      isActive: isActive,
+      page: page,
+      limit: limit,
     );
   }
 }

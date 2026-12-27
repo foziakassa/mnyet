@@ -25,6 +25,20 @@ final class ListingCreateRequested extends ListingEvent {
   final List<XFile> images;
 }
 
+final class ListingsByCategoryRequested extends ListingEvent {
+  const ListingsByCategoryRequested({
+    required this.categoryId,
+    this.isActive = true,
+    this.page = 1,
+    this.limit = 20,
+  });
+
+  final String categoryId;
+  final bool isActive;
+  final int page;
+  final int limit;
+}
+
 final class ListingStatusReset extends ListingEvent {
   const ListingStatusReset();
 }

@@ -8,12 +8,27 @@ class ListingState {
     this.createdListing,
     this.message,
     this.errorMessage,
+    this.listings = const [],
+    this.activeCategoryId,
+    this.isLoadingListings = false,
+    this.isLoadingMore = false,
+    this.currentPage = 1,
+    this.hasMore = false,
+    this.listingsErrorMessage,
   });
 
   final ListingStatus status;
   final ListingModel? createdListing;
   final String? message;
   final String? errorMessage;
+
+  final List<ListingModel> listings;
+  final String? activeCategoryId;
+  final bool isLoadingListings;
+  final bool isLoadingMore;
+  final int currentPage;
+  final bool hasMore;
+  final String? listingsErrorMessage;
 
   bool get isSubmitting => status == ListingStatus.submitting;
 
@@ -25,6 +40,14 @@ class ListingState {
     bool clearMessage = false,
     String? errorMessage,
     bool clearError = false,
+    List<ListingModel>? listings,
+    String? activeCategoryId,
+    bool? isLoadingListings,
+    bool? isLoadingMore,
+    int? currentPage,
+    bool? hasMore,
+    String? listingsErrorMessage,
+    bool clearListingsError = false,
   }) {
     return ListingState(
       status: status ?? this.status,
@@ -32,6 +55,15 @@ class ListingState {
           clearCreatedListing ? null : (createdListing ?? this.createdListing),
       message: clearMessage ? null : (message ?? this.message),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      listings: listings ?? this.listings,
+      activeCategoryId: activeCategoryId ?? this.activeCategoryId,
+      isLoadingListings: isLoadingListings ?? this.isLoadingListings,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      currentPage: currentPage ?? this.currentPage,
+      hasMore: hasMore ?? this.hasMore,
+      listingsErrorMessage: clearListingsError
+          ? null
+          : (listingsErrorMessage ?? this.listingsErrorMessage),
     );
   }
 }
