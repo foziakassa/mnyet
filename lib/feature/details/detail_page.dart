@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnyet/domain/model/category_model.dart';
 import 'package:mnyet/repository/catagory.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
 class DetailPage extends StatelessWidget {
   final String title;
-  final Category? category;
+  final CategoryModel? category;
 
   const DetailPage({
     super.key,
@@ -16,6 +17,8 @@ class DetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final description = category?.description.trim() ?? '';
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -24,14 +27,14 @@ class DetailPage extends StatelessWidget {
           children: [
             if (category != null) ...[
               Icon(
-                category!.icon,
+                categoryIcon(category!.name),
                 size: 80,
                 color: colors['primary'],
               ),
               const SizedBox(height: 16),
             ],
             Text(
-              title,
+              category?.name.isNotEmpty == true ? category!.name : title,
               style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -39,7 +42,10 @@ class DetailPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Details page for $title',
+              description.isNotEmpty
+                  ? description
+                  : 'Details page for $title',
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 16, color: Colors.grey),
             ),
             const SizedBox(height: 24),

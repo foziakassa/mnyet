@@ -9,7 +9,7 @@ import 'package:mnyet/feature/profile/edit_profile_page.dart';
 import 'package:mnyet/feature/profile/profile.dart';
 import 'package:mnyet/feature/signup/signup.dart';
 import 'package:mnyet/feature/splash/splash.dart';
-import 'package:mnyet/repository/catagory.dart';
+import 'package:mnyet/domain/model/category_model.dart';
 
 class AppRoutes {
   static const String splash = '/splash';
@@ -75,7 +75,7 @@ class AppRoutes {
                     path: 'details/:name', // /details/:name
                     builder: (context, state) {
                       final name = state.pathParameters['name'] ?? 'Details';
-                      final category = state.extra as Category?;
+                      final category = state.extra as CategoryModel?;
                       return DetailPage(title: name, category: category);
                     },
                   ),
