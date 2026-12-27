@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -118,9 +119,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
     });
     context.read<LocationSearchBloc>().add(const LocationSearchCleared());
     await _previewMapController?.animateCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(target: latLng, zoom: 15),
-      ),
+      CameraUpdate.newCameraPosition(CameraPosition(target: latLng, zoom: 15)),
     );
   }
 
@@ -191,9 +190,8 @@ class _CreatePostViewState extends State<_CreatePostView> {
       }
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open camera')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Could not open camera')));
     }
   }
 
@@ -375,11 +373,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
                     color: Color(0xFF0F172A),
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Share your shop or services, price ranges, location, and photos.',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-                ),
+
                 const SizedBox(height: 16),
 
                 // 1. Category, Subcategory, Name & Service/Shop Name
@@ -441,7 +435,9 @@ class _CreatePostViewState extends State<_CreatePostView> {
                           if (categoryState.isLoadingSubcategories) ...[
                             const SizedBox(height: 12),
                             const LinearProgressIndicator(minHeight: 2),
-                          ] else if (categoryState.subcategories.isNotEmpty) ...[
+                          ] else if (categoryState
+                              .subcategories
+                              .isNotEmpty) ...[
                             const SizedBox(height: 14),
                             _fieldLabel('Subcategory'),
                             DropdownButtonFormField<CategoryModel>(
@@ -765,9 +761,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
                           decoration: BoxDecoration(
                             color: const Color(0xFFF8FAFC),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFE2E8F0),
-                            ),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -910,8 +904,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
                         minLines: 3,
                         maxLines: 5,
                         decoration: InputDecoration(
-                          hintText:
-                              'Describe your services, opening hours, or products...',
+                          hintText: 'Describe your services, opening hours, or products...',
                           hintStyle: const TextStyle(
                             color: Color(0xFF94A3B8),
                             fontSize: 14,
