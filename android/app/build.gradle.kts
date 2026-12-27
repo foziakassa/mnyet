@@ -27,6 +27,21 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        val envFile = rootProject.file("../.env")
+        var mapsApiKey = "YOUR_GOOGLE_MAPS_API_KEY"
+        if (envFile.exists()) {
+            envFile.readLines().forEach { line ->
+                val trimmed = line.trim()
+                if (trimmed.startsWith("GOOGLE_MAPS_API_KEY=")) {
+                    val value = trimmed.substringAfter("GOOGLE_MAPS_API_KEY=").trim()
+                    if (value.isNotEmpty()) {
+                        mapsApiKey = value
+                    }
+                }
+            }
+        }
+        manifestPlaceholders["GOOGLE_MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {

@@ -12,4 +12,12 @@ class AppConfig {
 
     return value.trim();
   }
+
+  static String? get googleMapsApiKey {
+    final value = dotenv.maybeGet('GOOGLE_MAPS_API_KEY')?.trim();
+    if (value == null || value.isEmpty || value == 'YOUR_GOOGLE_MAPS_API_KEY') {
+      return null;
+    }
+    return value;
+  }
 }

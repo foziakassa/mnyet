@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import './api_client.dart';
 import './token_storage.dart';
 import '../domain/model/auth_response_model.dart';
@@ -190,7 +191,10 @@ class AuthApiService {
 
 class UserRepository {
   final AuthApiService _apiService;
-  UserModel? currentUser;
+  final ValueNotifier<UserModel?> userNotifier = ValueNotifier<UserModel?>(null);
+
+  UserModel? get currentUser => userNotifier.value;
+  set currentUser(UserModel? user) => userNotifier.value = user;
 
   UserRepository({AuthApiService? apiService})
       : _apiService = apiService ?? const AuthApiService();

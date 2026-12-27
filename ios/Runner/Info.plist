@@ -49,6 +49,12 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Allow mnYet to select photos for your seller post.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Allow mnYet to take photos for your seller post.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Allow mnYet to pick your shop or service location on the map.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

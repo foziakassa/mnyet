@@ -5,6 +5,7 @@ import 'package:mnyet/feature/auth/terms_page.dart';
 import 'package:mnyet/feature/details/detail_page.dart';
 import 'package:mnyet/feature/home/home.dart';
 import 'package:mnyet/feature/main_shell/main_shell.dart';
+import 'package:mnyet/feature/post/create_post_page.dart';
 import 'package:mnyet/feature/profile/edit_profile_page.dart';
 import 'package:mnyet/feature/profile/profile.dart';
 import 'package:mnyet/feature/signup/signup.dart';
@@ -23,6 +24,7 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String editProfile = '/edit-profile';
   static const String explore = '/explore';
+  static const String post = '/post';
   static const String details = '/details/:name';
 
   /// Helper to generate a typed detail page route
@@ -118,12 +120,22 @@ class AppRoutes {
             ],
           ),
 
-          // Branch 3: Settings
+          // Branch 4: Settings
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: settings,
                 builder: (context, state) => const Profile(),
+              ),
+            ],
+          ),
+
+          // Branch 5: Seller Post
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: post,
+                builder: (context, state) => const CreatePostPage(),
               ),
             ],
           ),
