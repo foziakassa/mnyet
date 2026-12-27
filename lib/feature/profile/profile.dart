@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mnyet/domain/model/user_model.dart';
-import 'package:mnyet/repository/user.dart';
+import 'package:mnyet/domain/bloc/auth_bloc.dart';
+import 'package:mnyet/domain/bloc/auth_event.dart';
+import 'package:mnyet/domain/bloc/auth_state.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
@@ -13,116 +16,112 @@ class Profile extends StatefulWidget {
 }
 
 class _ProfileState extends State<Profile> {
-  bool _isLoading = false;
-  UserModel? _user;
-
   @override
   void initState() {
     super.initState();
-    _user = userRepository.currentUser;
-    _fetchProfile();
+    context.read<AuthBloc>().add(const AuthFetchProfileRequested());
   }
 
   Future<void> _fetchProfile() async {
-    setState(() => _isLoading = true);
-    try {
-      final user = await userRepository.fetchMe();
-      if (mounted) {
-        setState(() {
-          _user = user;
-        });
-      }
-    } catch (_) {
-      // If error (or offline), keep existing cached user
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final bloc = context.read<AuthBloc>();
+    final completed = bloc.stream.firstWhere(
+      (s) =>
+          s.lastAction == AuthActionType.fetchProfile &&
+          s.status != AuthActionStatus.loading,
+    );
+    bloc.add(const AuthFetchProfileRequested());
+    await completed;
   }
 
   Future<void> _openEditProfile(BuildContext context) async {
-    final updatedUser = await context.push<UserModel>(AppRoutes.editProfile);
-    if (updatedUser != null && mounted) {
-      setState(() {
-        _user = updatedUser;
-      });
-    }
+    await context.push<UserModel>(AppRoutes.editProfile);
   }
 
   void _confirmLogout(BuildContext context) {
-    bool isLoggingOut = false;
-
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Log Out'),
-          content: const Text('Are you sure you want to log out from mnYet?'),
-          actions: [
-            TextButton(
-              onPressed: isLoggingOut ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFE53935),
+      builder: (ctx) => BlocConsumer<AuthBloc, AuthState>(
+        listenWhen: (previous, current) =>
+            current.lastAction == AuthActionType.logout &&
+            previous.status != current.status,
+        listener: (dialogContext, state) {
+          if (state.status == AuthActionStatus.success) {
+            if (Navigator.of(dialogContext).canPop()) {
+              Navigator.of(dialogContext).pop();
+            }
+            if (context.mounted) {
+              context.go(AppRoutes.signin);
+            }
+          }
+        },
+        builder: (dialogContext, state) {
+          final isLoggingOut = state.isLoadingFor(AuthActionType.logout);
+          return AlertDialog(
+            title: const Text('Log Out'),
+            content: const Text('Are you sure you want to log out from mnYet?'),
+            actions: [
+              TextButton(
+                onPressed: isLoggingOut ? null : () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
               ),
-              onPressed: isLoggingOut
-                  ? null
-                  : () async {
-                      setDialogState(() => isLoggingOut = true);
-                      await userRepository.logout();
-                      if (ctx.mounted) {
-                        Navigator.pop(ctx);
-                      }
-                      if (context.mounted) {
-                        context.go(AppRoutes.signin);
-                      }
-                    },
-              child: isLoggingOut
-                  ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text('Log Out'),
-            ),
-          ],
-        ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFE53935),
+                ),
+                onPressed: isLoggingOut
+                    ? null
+                    : () => context.read<AuthBloc>().add(
+                          const AuthLogoutRequested(),
+                        ),
+                child: isLoggingOut
+                    ? const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Log Out'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = _user ?? userRepository.currentUser;
-    final String fullName = user?.fullName.isNotEmpty == true
-        ? user!.fullName
-        : '';
-    final String phone = user?.phone.isNotEmpty == true ? user!.phone : '';
-    final String role = user != null
-        ? (user.isSeller ? 'Seller' : 'Buyer')
-        : 'Buyer';
-    final String email =
-        user?.email ?? '${phone.replaceAll('+', '')}@example.com';
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, authState) {
+        final user = authState.user;
+        final isLoading = authState.isLoadingFor(AuthActionType.fetchProfile);
+        final String fullName = user?.fullName.isNotEmpty == true
+            ? user!.fullName
+            : '';
+        final String phone = user?.phone.isNotEmpty == true ? user!.phone : '';
+        final String role = user != null
+            ? (user.isSeller ? 'Seller' : 'Buyer')
+            : 'Buyer';
+        final String email =
+            user?.email ?? '${phone.replaceAll('+', '')}@example.com';
 
-    return Scaffold(
-      backgroundColor: colors['background'] ?? const Color(0xFFF3F7FA),
-      body: RefreshIndicator(
-        onRefresh: _fetchProfile,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Column(
-            children: [
-              if (_isLoading && _user == null)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
-                  child: LinearProgressIndicator(),
-                ),
+        return Scaffold(
+          backgroundColor: colors['background'] ?? const Color(0xFFF3F7FA),
+          body: RefreshIndicator(
+            onRefresh: _fetchProfile,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Column(
+                children: [
+                  if (isLoading && user == null)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: LinearProgressIndicator(),
+                    ),
               // -----------------------------------------------------------
               // Top Card: User Profile Information
               // -----------------------------------------------------------
@@ -400,6 +399,8 @@ class _ProfileState extends State<Profile> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }

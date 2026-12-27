@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mnyet/domain/bloc/auth_bloc.dart';
+import 'package:mnyet/domain/bloc/auth_event.dart';
+import 'package:mnyet/domain/bloc/auth_state.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/shared/constant/color.dart';
 
@@ -17,12 +21,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late final TextEditingController _phoneController;
 
   late UserRole _role;
-  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    final user = userRepository.currentUser;
+    final user = context.read<AuthBloc>().state.user;
     _nameController = TextEditingController(text: user?.fullName ?? '');
     _phoneController = TextEditingController(text: user?.phone ?? '');
     _role = (user?.isSeller ?? false) ? UserRole.seller : UserRole.buyer;
@@ -46,37 +49,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
   }
 
-  Future<void> _submit() async {
+  void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    setState(() => _isLoading = true);
-
-    try {
-      final updatedUser = await userRepository.updateProfile(
+    context.read<AuthBloc>().add(
+      AuthUpdateProfileRequested(
         fullName: _nameController.text,
         phoneNumber: _phoneController.text,
         role: _role,
-      );
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile updated successfully'),
-          backgroundColor: Colors.green,
-        ),
-      );
-      context.pop(updatedUser);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(getErrorMessage(e)),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+      ),
+    );
   }
 
   Future<void> _openUpdatePasswordSheet() async {
@@ -334,81 +316,122 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 const SizedBox(height: 14),
 
                 // Password Update Card
-                _sectionCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Password',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Change your account password.',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed:
-                              _isLoading ? null : _openUpdatePasswordSheet,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: primary,
-                            side: BorderSide(color: primary),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          icon: const Icon(Icons.lock_outline, size: 18),
-                          label: const Text(
-                            'Update Password',
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, authState) {
+                    final isLoading = authState.isLoadingFor(
+                      AuthActionType.updateProfile,
+                    );
+                    return _sectionCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Password',
                             style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Change your account password.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed:
+                                  isLoading ? null : _openUpdatePasswordSheet,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: primary,
+                                side: BorderSide(color: primary),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              icon: const Icon(Icons.lock_outline, size: 18),
+                              label: const Text(
+                                'Update Password',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 22),
 
                 // Save Changes Button
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: _isLoading ? null : _submit,
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+                BlocConsumer<AuthBloc, AuthState>(
+                  listenWhen: (previous, current) =>
+                      current.lastAction == AuthActionType.updateProfile &&
+                      previous.status != current.status,
+                  listener: (context, state) {
+                    if (state.status == AuthActionStatus.success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            state.message ?? 'Profile updated successfully',
                           ),
-                        )
-                      : const Text(
-                          'Save Changes',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          backgroundColor: Colors.green,
                         ),
+                      );
+                      context.pop(state.user);
+                    } else if (state.status == AuthActionStatus.failure) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            state.errorMessage ?? 'Failed to update profile',
+                          ),
+                          backgroundColor: Colors.red.shade700,
+                        ),
+                      );
+                    }
+                  },
+                  builder: (context, state) {
+                    final isLoading = state.isLoadingFor(
+                      AuthActionType.updateProfile,
+                    );
+                    return FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: primary,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: isLoading ? null : _submit,
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Save Changes',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -486,8 +509,6 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
   bool _obscureCurrent = true;
   bool _obscureNew = true;
   bool _obscureConfirm = true;
-  bool _isSubmitting = false;
-  String? _errorMessage;
 
   @override
   void dispose() {
@@ -497,27 +518,15 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final message = await userRepository.updatePassword(
+    context.read<AuthBloc>().add(
+      AuthUpdatePasswordRequested(
         currentPassword: _currentPasswordController.text,
         newPassword: _newPasswordController.text,
-      );
-      if (!mounted) return;
-      Navigator.of(context).pop(message);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _errorMessage = getErrorMessage(e));
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
+      ),
+    );
   }
 
   Widget _visibilityToggle(bool obscured, VoidCallback onPressed) {
@@ -536,54 +545,76 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
     final primary = colors['primary']!;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset + 20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(2),
+    return BlocConsumer<AuthBloc, AuthState>(
+      listenWhen: (previous, current) =>
+          current.lastAction == AuthActionType.updatePassword &&
+          previous.status != current.status,
+      listener: (context, state) {
+        if (state.status == AuthActionStatus.success) {
+          Navigator.of(context).pop(
+            state.message ?? 'Password updated successfully',
+          );
+        }
+      },
+      builder: (context, state) {
+        final isSubmitting = state.isLoadingFor(AuthActionType.updatePassword);
+        final errorMessage =
+            state.lastAction == AuthActionType.updatePassword &&
+                state.status == AuthActionStatus.failure
+            ? state.errorMessage
+            : null;
+
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset + 20),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCBD5E1),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Update Password',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Enter your current password and choose a new one.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-              ),
-              if (_errorMessage != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.red.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.red.shade200),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Update Password',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
-                  child: Text(
-                    _errorMessage!,
-                    style: TextStyle(color: Colors.red.shade700, fontSize: 13),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Enter your current password and choose a new one.',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
                   ),
-                ),
-              ],
+                  if (errorMessage != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.red.shade200),
+                      ),
+                      child: Text(
+                        errorMessage,
+                        style: TextStyle(
+                          color: Colors.red.shade700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
               const SizedBox(height: 16),
               _buildFieldLabel('Current password'),
               TextFormField(
@@ -662,8 +693,8 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                onPressed: _isSubmitting ? null : _submit,
-                child: _isSubmitting
+                onPressed: isSubmitting ? null : _submit,
+                child: isSubmitting
                     ? const SizedBox(
                         height: 20,
                         width: 20,
@@ -684,6 +715,8 @@ class _UpdatePasswordSheetState extends State<_UpdatePasswordSheet> {
           ),
         ),
       ),
+        );
+      },
     );
   }
 }

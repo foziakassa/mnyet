@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:mnyet/domain/bloc/auth_bloc.dart';
+import 'package:mnyet/domain/bloc/category_bloc.dart';
+import 'package:mnyet/domain/bloc/listing_bloc.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
 
@@ -17,9 +21,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      routerConfig: AppRoutes.router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (_) => AuthBloc()),
+        BlocProvider<CategoryBloc>(create: (_) => CategoryBloc()),
+        BlocProvider<ListingBloc>(create: (_) => ListingBloc()),
+      ],
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        routerConfig: AppRoutes.router,
+      ),
     );
   }
 }

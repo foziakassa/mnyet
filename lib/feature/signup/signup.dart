@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:mnyet/domain/bloc/auth_bloc.dart';
+import 'package:mnyet/domain/bloc/auth_event.dart';
+import 'package:mnyet/domain/bloc/auth_state.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
@@ -25,7 +29,6 @@ class _SignupPageState extends State<SignupPage> {
   bool _obscureConfirmPassword = true;
   bool _agreedToTerms = false;
   bool _showTermsError = false;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -36,7 +39,7 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _submit() {
     setState(() {
       _showTermsError = !_agreedToTerms;
     });
@@ -44,45 +47,14 @@ class _SignupPageState extends State<SignupPage> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid || !_agreedToTerms) return;
 
-    setState(() => _isLoading = true);
-
-    try {
-      final user = await userRepository.signUp(
+    context.read<AuthBloc>().add(
+      AuthSignUpRequested(
         fullName: _nameController.text,
         phoneNumber: _phoneController.text,
         role: _role ?? UserRole.buyer,
         password: _passwordController.text,
-      );
-
-      // Auto-login to obtain tokens for the newly created user
-      try {
-        await userRepository.login(
-          phone: _phoneController.text,
-          password: _passwordController.text,
-        );
-      } catch (_) {
-        // If auto-login fails, user can still manually sign in
-      }
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Account created for ${user.fullName}!'),
-          backgroundColor: Colors.green,
-        ),
-      );
-      context.go(AppRoutes.home);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(getErrorMessage(e)),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+      ),
+    );
   }
 
   InputDecoration _inputDecoration({
@@ -359,31 +331,63 @@ class _SignupPageState extends State<SignupPage> {
                   const SizedBox(height: 24),
 
                   // Submit Button
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: primary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: _isLoading ? null : _submit,
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
+                  BlocConsumer<AuthBloc, AuthState>(
+                    listenWhen: (previous, current) =>
+                        current.lastAction == AuthActionType.signup &&
+                        previous.status != current.status,
+                    listener: (context, state) {
+                      if (state.status == AuthActionStatus.success) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              state.message ?? 'Account created!',
                             ),
-                          )
-                        : const Text(
-                            'Create Account',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            backgroundColor: Colors.green,
                           ),
+                        );
+                        context.go(AppRoutes.home);
+                      } else if (state.status == AuthActionStatus.failure) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              state.errorMessage ?? 'Failed to create account',
+                            ),
+                            backgroundColor: Colors.red.shade700,
+                          ),
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      final isLoading = state.isLoadingFor(
+                        AuthActionType.signup,
+                      );
+                      return FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: primary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: isLoading ? null : _submit,
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Create Account',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 20),
 

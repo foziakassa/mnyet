@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mnyet/domain/model/user_model.dart';
-import 'package:mnyet/repository/token_storage.dart';
-import 'package:mnyet/repository/user.dart';
+import 'package:mnyet/domain/bloc/auth_bloc.dart';
+import 'package:mnyet/domain/bloc/auth_event.dart';
+import 'package:mnyet/domain/bloc/auth_state.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 import 'package:mnyet/shared/widgets/app_bottom_nav_bar.dart';
@@ -21,17 +22,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
-    _checkUserProfile();
-  }
-
-  Future<void> _checkUserProfile() async {
-    final hasToken = await TokenStorage.hasToken();
-    if (!hasToken) return;
-    try {
-      await userRepository.fetchMe();
-    } catch (_) {
-      // Fall back to cached user profile if offline or request fails
-    }
+    context.read<AuthBloc>().add(const AuthCheckRequested());
   }
 
   int _visualIndexForBranch(int branchIndex, bool isSeller) {
@@ -92,10 +83,9 @@ class _MainShellState extends State<MainShell> {
         location == AppRoutes.profile || location == AppRoutes.settings;
     final bool canPop = !isRootTab || context.canPop();
 
-    return ValueListenableBuilder<UserModel?>(
-      valueListenable: userRepository.userNotifier,
-      builder: (context, user, _) {
-        final bool isSeller = user?.isSeller ?? false;
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, authState) {
+        final bool isSeller = authState.isSeller;
         final int branchIndex = widget.navigationShell.currentIndex;
         final int navIndex = _visualIndexForBranch(branchIndex, isSeller);
 
