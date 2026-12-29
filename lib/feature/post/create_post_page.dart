@@ -412,7 +412,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
                             initialValue: _selectedCategory,
                             isExpanded: true,
                             decoration: _inputDecoration(
-                              hintText: 'Select category',
+                              hintText: 'Business category',
                               prefixIcon: Icons.category_outlined,
                               primary: primary,
                             ),
@@ -471,23 +471,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
                               },
                             ),
                           ],
-                          const SizedBox(height: 14),
-                          _fieldLabel('Name'),
-                          TextFormField(
-                            controller: _nameController,
-                            textCapitalization: TextCapitalization.words,
-                            decoration: _inputDecoration(
-                              hintText: 'Your full name',
-                              prefixIcon: Icons.person_outline,
-                              primary: primary,
-                            ),
-                            validator: (value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return 'Enter your name';
-                              }
-                              return null;
-                            },
-                          ),
+
                           const SizedBox(height: 14),
                           _fieldLabel('Service or Shop Name'),
                           TextFormField(
@@ -965,14 +949,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
                           color: Color(0xFF0F172A),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Add one or more photos of your shop, products, or services.',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
+
                       const SizedBox(height: 12),
                       Row(
                         children: [
