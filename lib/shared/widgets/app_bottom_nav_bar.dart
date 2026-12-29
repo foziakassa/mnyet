@@ -15,6 +15,8 @@ class AppBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = colors['primary']!;
+
     final items = <BottomNavigationBarItem>[
       const BottomNavigationBarItem(
         icon: Icon(Icons.home_outlined),
@@ -36,15 +38,15 @@ class AppBottomNavBar extends StatelessWidget {
         icon: Stack(
           clipBehavior: Clip.none,
           children: [
-            const Icon(Icons.message_outlined),
+            const Icon(Icons.chat_bubble_outline),
             Positioned(
               top: -2,
-              right: -2,
+              right: -3,
               child: Container(
                 width: 7,
                 height: 7,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFB300),
+                decoration: BoxDecoration(
+                  color: primary,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -54,15 +56,15 @@ class AppBottomNavBar extends StatelessWidget {
         activeIcon: Stack(
           clipBehavior: Clip.none,
           children: [
-            const Icon(Icons.chat),
+            const Icon(Icons.chat_bubble),
             Positioned(
               top: -2,
-              right: -2,
+              right: -3,
               child: Container(
                 width: 7,
                 height: 7,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFB300),
+                decoration: BoxDecoration(
+                  color: primary,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -85,18 +87,28 @@ class AppBottomNavBar extends StatelessWidget {
 
     final safeIndex = currentIndex.clamp(0, items.length - 1);
 
-    return SafeArea(
-      child: BottomNavigationBar(
-        currentIndex: safeIndex,
-        onTap: onTap,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: colors['primary'],
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.white70,
-        selectedFontSize: 11,
-        unselectedFontSize: 10,
-        showUnselectedLabels: true,
-        items: items,
+    return Container(
+      decoration: BoxDecoration(
+        color: colors['background'],
+        border: const Border(
+          top: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      child: SafeArea(
+        child: BottomNavigationBar(
+          currentIndex: safeIndex,
+          onTap: onTap,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: colors['background'],
+          elevation: 0,
+          selectedItemColor: primary,
+          unselectedItemColor: const Color(0xFF64748B),
+          selectedFontSize: 11,
+          unselectedFontSize: 10.5,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
+          showUnselectedLabels: true,
+          items: items,
+        ),
       ),
     );
   }

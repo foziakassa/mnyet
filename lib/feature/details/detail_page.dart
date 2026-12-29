@@ -106,7 +106,7 @@ class _DetailPageState extends State<DetailPage> {
         : widget.title;
 
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: colors['background'],
       child: BlocBuilder<ListingBloc, ListingState>(
         builder: (context, state) {
           final isSameCategory =

@@ -109,7 +109,7 @@ class _ProfileState extends State<Profile> {
             user?.email ?? '${phone.replaceAll('+', '')}@example.com';
 
         return Scaffold(
-          backgroundColor: colors['background'] ?? const Color(0xFFF3F7FA),
+          backgroundColor: colors['background'],
           body: RefreshIndicator(
             onRefresh: _fetchProfile,
             child: SingleChildScrollView(

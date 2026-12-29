@@ -125,7 +125,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     final roleLabel = _role == UserRole.seller ? 'Seller' : 'Buyer';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: colors['background'],
       appBar: AppBar(
         backgroundColor: primary,
         foregroundColor: Colors.white,

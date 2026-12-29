@@ -95,6 +95,7 @@ class _SignupPageState extends State<SignupPage> {
     final primary = colors['primary']!;
 
     return Scaffold(
+      backgroundColor: colors['background'],
       // 1. No app bar
       body: SafeArea(
         child: Center(

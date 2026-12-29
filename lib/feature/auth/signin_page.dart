@@ -77,6 +77,7 @@ class _SigninPageState extends State<SigninPage> {
     final primary = colors['primary']!;
 
     return Scaffold(
+      backgroundColor: colors['background'],
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

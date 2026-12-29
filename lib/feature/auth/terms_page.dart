@@ -10,6 +10,7 @@ class TermsPage extends StatelessWidget {
     final primary = colors['primary']!;
 
     return Scaffold(
+      backgroundColor: colors['background'],
       appBar: AppBar(
         backgroundColor: primary,
         foregroundColor: Colors.white,

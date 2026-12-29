@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mnyet/domain/bloc/auth_bloc.dart';
 import 'package:mnyet/domain/bloc/auth_event.dart';
 import 'package:mnyet/domain/bloc/auth_state.dart';
@@ -19,6 +18,9 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  String _selectedCity = 'Sululta';
+  static const List<String> _cities = ['Sululta', 'Addis Ababa', 'All Cities'];
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +73,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final primary = colors['primary']!;
     final String location = GoRouterState.of(context).uri.path;
     final bool isRootTab =
         location == AppRoutes.home ||
@@ -100,14 +103,18 @@ class _MainShellState extends State<MainShell> {
         return Scaffold(
           backgroundColor: colors['background'],
           appBar: AppBar(
-            backgroundColor: colors['primary'],
+            backgroundColor: const Color(0xFFEEF2F6),
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
-            leading: isProfile
+            bottom: const PreferredSize(
+              preferredSize: Size.fromHeight(1),
+              child: Divider(height: 1, color: Color(0xFFDCE3EA)),
+            ),
+            leading: canPop && !isProfile
                 ? IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_ios_new,
-                      color: colors['primary'],
-                      size: 20,
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: Color(0xFF0F172A),
                     ),
                     onPressed: () {
                       if (context.canPop()) {
@@ -117,81 +124,114 @@ class _MainShellState extends State<MainShell> {
                       }
                     },
                   )
-                : (canPop
-                      ? IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: Colors.white,
-                          ),
-                          onPressed: () {
-                            if (context.canPop()) {
-                              context.pop();
-                            } else {
-                              context.go(AppRoutes.home);
-                            }
-                          },
-                        )
-                      : null),
-            title: Text(
+                : null,
+            title: const Text(
               'mnYet',
               style: TextStyle(
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                fontFamily: GoogleFonts.islandMoments().fontFamily,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A),
+                letterSpacing: -0.4,
               ),
             ),
             actions: isProfile
                 ? [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: colors['primary'],
-                        shape: BoxShape.circle,
-                      ),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          IconButton(
+                    Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFDDE4EC),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
                             padding: EdgeInsets.zero,
                             icon: const Icon(
                               Icons.notifications_none_rounded,
-                              color: Colors.white,
-                              size: 26,
+                              color: Color(0xFF0F172A),
+                              size: 21,
                             ),
                             onPressed: () {},
                           ),
-                          Positioned(
-                            top: 7,
-                            right: 7,
-                            child: Container(
-                              width: 7,
-                              height: 7,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFFB300),
-                                shape: BoxShape.circle,
-                              ),
+                        ),
+                        Positioned(
+                          top: 7,
+                          right: 7,
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: primary,
+                              shape: BoxShape.circle,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                     const SizedBox(width: 14),
                   ]
                 : [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.account_circle,
-                        color: Colors.white,
+                    PopupMenuButton<String>(
+                      onSelected: (city) => setState(() => _selectedCity = city),
+                      itemBuilder: (context) => _cities
+                          .map(
+                            (city) => PopupMenuItem<String>(
+                              value: city,
+                              child: Text(city),
+                            ),
+                          )
+                          .toList(),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFA7F0E3),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 15,
+                              color: Color(0xFF0F4C4C),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _selectedCity,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF0F4C4C),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      iconSize: 32,
-                      onPressed: () {
-                        context.go(AppRoutes.profile);
-                      },
                     ),
                     const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () => context.go(AppRoutes.profile),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFDDE4EC),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.person_outline,
+                          color: Color(0xFF0F172A),
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
                   ],
           ),
           body: widget.navigationShell,

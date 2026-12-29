@@ -6,6 +6,7 @@ import 'package:mnyet/domain/bloc/category_bloc.dart';
 import 'package:mnyet/domain/bloc/listing_bloc.dart';
 import 'package:mnyet/repository/user.dart';
 import 'package:mnyet/routes/app_routes.dart';
+import 'package:mnyet/shared/constant/color.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +30,9 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          scaffoldBackgroundColor: colors['background'],
+        ),
         routerConfig: AppRoutes.router,
       ),
     );

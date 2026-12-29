@@ -357,7 +357,7 @@ class _CreatePostViewState extends State<_CreatePostView> {
         }
       },
       child: Container(
-        color: const Color(0xFFF8FAFC),
+        color: colors['background'],
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           child: Form(
