@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mnyet/domain/bloc/auth_bloc.dart';
 import 'package:mnyet/domain/bloc/auth_event.dart';
 import 'package:mnyet/domain/bloc/auth_state.dart';
+import 'package:mnyet/feature/details/detail_page.dart';
 import 'package:mnyet/routes/app_routes.dart';
 import 'package:mnyet/shared/constant/color.dart';
 import 'package:mnyet/shared/widgets/app_bottom_nav_bar.dart';
@@ -84,6 +85,7 @@ class _MainShellState extends State<MainShell> {
         location == AppRoutes.settings;
     final bool isProfile =
         location == AppRoutes.profile || location == AppRoutes.settings;
+    final bool isDetails = location.startsWith('/details/');
     final bool canPop = !isRootTab || context.canPop();
 
     return BlocBuilder<AuthBloc, AuthState>(
@@ -174,46 +176,80 @@ class _MainShellState extends State<MainShell> {
                     const SizedBox(width: 14),
                   ]
                 : [
-                    PopupMenuButton<String>(
-                      onSelected: (city) => setState(() => _selectedCity = city),
-                      itemBuilder: (context) => _cities
-                          .map(
-                            (city) => PopupMenuItem<String>(
-                              value: city,
-                              child: Text(city),
+                    if (isDetails)
+                      ValueListenableBuilder<bool>(
+                        valueListenable: listingsMapViewNotifier,
+                        builder: (context, isMapView, _) {
+                          return Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDDE4EC),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                          )
-                          .toList(),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFA7F0E3),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.location_on_outlined,
-                              size: 15,
-                              color: Color(0xFF0F4C4C),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _ViewToggleSegment(
+                                  icon: Icons.view_list_outlined,
+                                  label: 'List',
+                                  selected: !isMapView,
+                                  onTap: () =>
+                                      listingsMapViewNotifier.value = false,
+                                ),
+                                _ViewToggleSegment(
+                                  icon: Icons.map_outlined,
+                                  label: 'Map',
+                                  selected: isMapView,
+                                  onTap: () =>
+                                      listingsMapViewNotifier.value = true,
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              _selectedCity,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
+                          );
+                        },
+                      )
+                    else
+                      PopupMenuButton<String>(
+                        onSelected: (city) =>
+                            setState(() => _selectedCity = city),
+                        itemBuilder: (context) => _cities
+                            .map(
+                              (city) => PopupMenuItem<String>(
+                                value: city,
+                                child: Text(city),
+                              ),
+                            )
+                            .toList(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFA7F0E3),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.location_on_outlined,
+                                size: 15,
                                 color: Color(0xFF0F4C4C),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Text(
+                                _selectedCity,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF0F4C4C),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => context.go(AppRoutes.profile),
@@ -248,6 +284,57 @@ class _MainShellState extends State<MainShell> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ViewToggleSegment extends StatelessWidget {
+  const _ViewToggleSegment({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: selected ? colors['background'] : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 15,
+              color: selected
+                  ? const Color(0xFF0F172A)
+                  : const Color(0xFF475569),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFF475569),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
